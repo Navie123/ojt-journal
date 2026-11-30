@@ -245,7 +245,7 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   color: var(--ink);
   font: 600 13px Figtree, sans-serif;
   cursor: pointer;
-  transition: background .12s, border-color .12s, transform .1s, box-shadow .2s;
+  transition: background .12s, border-color .12s, transform .1s, box-shadow .2s, flex-grow .3s cubic-bezier(0.4, 0, 0.2, 1);
   -webkit-tap-highlight-color: transparent;
   position: relative;
   overflow: hidden;
@@ -266,11 +266,15 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   color: #fff; 
   border-color: var(--ac);
   box-shadow: 0 2px 6px color-mix(in srgb, var(--ac) 25%, transparent);
+  flex-grow: 1.5;
 }
 .chip:hover:not(.on) { 
   background: var(--acs);
   transform: translateY(-1px);
   box-shadow: 0 2px 4px color-mix(in srgb, var(--ac) 15%, transparent);
+}
+.chip:active {
+  transform: scale(0.95);
 }
 
 /* ── Cards ───────────────────────────────────────────────────────────────── */
@@ -303,6 +307,23 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   margin: 8px 0;
   transition: border-color .12s, background .12s, transform .2s, box-shadow .2s;
   -webkit-tap-highlight-color: transparent;
+  position: relative;
+}
+.wk-item::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ln);
+  border: 2px solid var(--bg);
+  transition: background .3s, transform .3s;
+}
+.wk-item:hover::before {
+  transform: translateY(-50%) scale(1.3);
 }
 .wk-item:hover { 
   background: var(--sf2);
@@ -315,13 +336,35 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .wk-item b  { display: block; font-size: 16px; margin-bottom: 2px; }
 .wk-item .wk-meta { font-size: 13px; color: var(--mut); }
 .wk-item.s1 { border-left-color: var(--am); }
+.wk-item.s1::before { background: var(--am); }
 .wk-item.s2 { 
   border-left-color: var(--ac); 
   background: var(--acs);
 }
+.wk-item.s2::before { background: var(--ac); }
 .wk-item.s3 { 
   border-left-color: var(--ac);
   box-shadow: 0 2px 6px color-mix(in srgb, var(--ac) 12%, transparent);
+}
+.wk-item.s3::before { 
+  background: var(--ac);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ac) 20%, transparent);
+}
+
+/* Timeline line */
+.wk-list {
+  position: relative;
+  padding-left: 12px;
+}
+.wk-list::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--ln) 0%, var(--ln) 100%);
+  opacity: 0.5;
 }
 
 /* ── Day block (in week view) ────────────────────────────────────────────── */
@@ -579,17 +622,23 @@ footer .dot {
   transform: translateX(-50%) translateY(10px);
   background: var(--ink);
   color: var(--bg);
-  padding: 10px 18px;
+  padding: 12px 20px;
   border-radius: var(--rad-sm);
   font-size: 14px;
+  font-weight: 500;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .2s, transform .2s;
+  transition: opacity .3s, transform .3s;
   max-width: 90vw;
   text-align: center;
   z-index: 200;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px);
 }
-#toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.on { 
+  opacity: 1; 
+  transform: translateX(-50%) translateY(0); 
+}
 
 /* ── Loader ──────────────────────────────────────────────────────────────── */
 #loader {
@@ -630,12 +679,21 @@ footer .dot {
   border-radius: 20px;
   z-index: 150;
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  animation: slideDown .3s ease-out;
   display: flex;
   align-items: center;
   gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease-out;
 }
-#offline-badge.on { display: flex; }
+#offline-badge.on { 
+  display: flex;
+  opacity: 1;
+  animation: slideDown .3s ease-out;
+}
+#offline-badge.hiding {
+  opacity: 0;
+}
 
 @keyframes slideDown {
   from {
@@ -722,6 +780,57 @@ footer .dot {
 }
 #app.transitioning {
   opacity: 0;
+}
+
+/* Modal/Dialog overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn .2s ease-out;
+}
+
+.modal {
+  background: var(--sf);
+  border-radius: var(--rad);
+  padding: 24px;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: scaleIn .3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal h3 {
+  margin: 0 0 16px;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1195,7 +1304,7 @@ function renderWeeks() {
 <h1>Weeks</h1>
 <p class="mut" style="margin-top:8px">Your OJT starts on ${lbl(S.cfg.startDate)}. Week cards will appear then.</p>`;
 
-  let html = `<h1>Weeks</h1><p class="mut sm" style="margin-top:4px">Tap a week to view and write its report.</p>`;
+  let html = `<h1>Weeks</h1><p class="mut sm" style="margin-top:4px">Tap a week to view and write its report.</p><div class="wk-list">`;
   for (let i=curWk; i>=1; i--) {
     const w = S.weeks[i] || {};
     const wEntries = weekEntries(i);
@@ -1208,6 +1317,7 @@ function renderWeeks() {
 <span class="wk-meta">${numFmt(weekHours(i))} hrs &middot; ${labels[status]}</span>
 </button>`;
   }
+  html += `</div>`;
   return html;
 }
 
@@ -1821,15 +1931,7 @@ async function handleAction(el) {
       break;
     }
     case "add-dept-hist": {
-      const dept = prompt("Department name:");
-      if (!dept) return;
-      const startDate = prompt("Start date (YYYY-MM-DD):");
-      if (!startDate) return;
-      const endDate = prompt("End date (YYYY-MM-DD, leave empty for present):");
-      S.cfg.departmentHistory = S.cfg.departmentHistory || [];
-      S.cfg.departmentHistory.push({ department: dept, startDate, endDate: endDate || null });
-      saveConfig();
-      render();
+      showDepartmentModal();
       break;
     }
     case "del-dept-hist": {
@@ -1967,17 +2069,87 @@ document.getElementById("nav").addEventListener("click", e => {
 });
 
 // ══════════════════════════════════════════════════════════════════════════════
+// DEPARTMENT MODAL
+// ══════════════════════════════════════════════════════════════════════════════
+function showDepartmentModal() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h3>Add Department Change</h3>
+      <label for="modal-dept">Department name</label>
+      <input id="modal-dept" type="text" placeholder="e.g., IT Department" autofocus>
+      <label for="modal-start">Start date</label>
+      <input id="modal-start" type="date">
+      <label for="modal-end">End date (optional)</label>
+      <input id="modal-end" type="date">
+      <p class="mut sm" style="margin-top:8px">Leave end date empty if still in this department</p>
+      <div class="modal-buttons">
+        <button class="btn ghost" data-modal-action="cancel">Cancel</button>
+        <button class="btn" data-modal-action="save">Add</button>
+      </div>
+    </div>
+  `;
+  
+  document.body.appendChild(overlay);
+  document.getElementById('modal-dept')?.focus();
+  
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      overlay.remove();
+    }
+    const action = e.target.closest('[data-modal-action]')?.dataset.modalAction;
+    if (action === 'cancel') {
+      overlay.remove();
+    } else if (action === 'save') {
+      const dept = document.getElementById('modal-dept')?.value;
+      const startDate = document.getElementById('modal-start')?.value;
+      const endDate = document.getElementById('modal-end')?.value || null;
+      
+      if (!dept || !startDate) {
+        toast('Please fill in department name and start date');
+        return;
+      }
+      
+      S.cfg.departmentHistory = S.cfg.departmentHistory || [];
+      S.cfg.departmentHistory.push({ department: dept, startDate, endDate });
+      saveConfig();
+      overlay.remove();
+      render();
+      toast('Department change added');
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
 // ONLINE / OFFLINE HANDLING
 // ══════════════════════════════════════════════════════════════════════════════
+let offlineTimer;
 window.addEventListener("online", async () => {
   S.online = true;
-  document.getElementById("offline-badge").classList.remove("on");
+  const badge = document.getElementById("offline-badge");
+  badge.classList.remove("on");
+  badge.classList.add("hiding");
+  setTimeout(() => {
+    badge.classList.remove("hiding");
+  }, 300);
   await flushQueue();
   saveToCache();
 });
 window.addEventListener("offline", () => {
   S.online = false;
-  document.getElementById("offline-badge").classList.add("on");
+  const badge = document.getElementById("offline-badge");
+  badge.classList.add("on");
+  
+  // Auto-dismiss after 5 seconds
+  clearTimeout(offlineTimer);
+  offlineTimer = setTimeout(() => {
+    badge.classList.remove("on");
+    badge.classList.add("hiding");
+    setTimeout(() => {
+      badge.classList.remove("hiding");
+    }, 300);
+  }, 5000);
 });
 
 // ══════════════════════════════════════════════════════════════════════════════

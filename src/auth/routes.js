@@ -51,13 +51,16 @@ router.post("/register", wrap(async (req, res) => {
     });
   }
 
-  try {
-    await sendVerificationEmail(email, verifyToken);
-  } catch (e) {
-    console.error("Email send failed:", e.message);
-  }
-
+  // Respond immediately — send email in background so SMTP delay doesn't block the user
   res.json({ ok: true, message: "A 6-digit verification code was sent to your email." });
+
+  // Fire and forget with timeout
+  const emailTimeout = setTimeout(() => {
+    console.error("Email send timed out after 10s");
+  }, 10000);
+  sendVerificationEmail(email, verifyToken)
+    .then(() => clearTimeout(emailTimeout))
+    .catch(e => { clearTimeout(emailTimeout); console.error("Email send failed:", e.message); });
 }));
 
 // ── Verify OTP ────────────────────────────────────────────────────────────────
@@ -152,7 +155,9 @@ router.post("/forgot-password", wrap(async (req, res) => {
     user.resetToken   = code;
     user.resetExpires = expires;
     await user.save();
-    try { await sendPasswordResetEmail(email, code); } catch (e) { console.error(e.message); }
+    try { 
+      sendPasswordResetEmail(email, code).catch(e => console.error("Reset email failed:", e.message));
+    } catch (e) { console.error(e.message); }
   }
   res.json({ ok: true, message: "If that email exists, a reset code was sent." });
 }));

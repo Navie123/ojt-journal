@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: ojt-journal
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false   # you will paste this in the Render dashboard
+    healthCheckPath: /health
+    autoDeploy: true

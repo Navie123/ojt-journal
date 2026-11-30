@@ -1,0 +1,1481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0F6B5C">
+<title>OJT Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* ── Variables ───────────────────────────────────────────────────────────── */
+:root {
+  --bg: #F2F5F3;
+  --sf: #ffffff;
+  --sf2: #EDF2EF;
+  --ink: #14211F;
+  --mut: #5B6B67;
+  --ln: #D6DFDB;
+  --ac: #0F6B5C;
+  --acs: #D9EFE8;
+  --acm: #0A5247;
+  --am: #9A5B00;
+  --ams: #FBEFD3;
+  --amd: #7A4800;
+  --rad: 14px;
+  --rad-sm: 10px;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1614;
+    --sf: #16211E;
+    --sf2: #1E2D29;
+    --ink: #E7F0ED;
+    --mut: #9BAEA9;
+    --ln: #27362F;
+    --ac: #4FD1B0;
+    --acs: #1B3A33;
+    --acm: #38B898;
+    --am: #F0B64A;
+    --ams: #3A2D12;
+    --amd: #F5C870;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1614;
+  --sf: #16211E;
+  --sf2: #1E2D29;
+  --ink: #E7F0ED;
+  --mut: #9BAEA9;
+  --ln: #27362F;
+  --ac: #4FD1B0;
+  --acs: #1B3A33;
+  --acm: #38B898;
+  --am: #F0B64A;
+  --ams: #3A2D12;
+  --amd: #F5C870;
+  color-scheme: dark;
+}
+
+/* ── Reset & base ────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 Figtree, system-ui, sans-serif;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ──────────────────────────────────────────────────────────────── */
+#app {
+  max-width: 580px;
+  margin: 0 auto;
+  padding: 24px 18px 120px;
+  min-height: 100dvh;
+}
+
+/* ── Typography ──────────────────────────────────────────────────────────── */
+h1 { font-family: "Bricolage Grotesque", Figtree, sans-serif; font-size: 28px; line-height: 1.1; }
+h2 { font-family: "Bricolage Grotesque", Figtree, sans-serif; font-size: 22px; line-height: 1.2; }
+h3 { font-family: "Bricolage Grotesque", Figtree, sans-serif; font-size: 17px; margin: 24px 0 6px; }
+p  { margin: 6px 0; }
+.mut  { color: var(--mut); }
+.sm   { font-size: 14px; }
+.bold { font-weight: 600; }
+
+/* ── Progress ring ───────────────────────────────────────────────────────── */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 20px 0 10px;
+  background: var(--sf);
+  border-radius: var(--rad);
+  padding: 18px 20px;
+  border: 1px solid var(--ln);
+}
+.gauge { width: 110px; height: 110px; transform: rotate(-90deg); flex: none; }
+.gauge circle { fill: none; }
+.g-track { stroke: var(--ln); stroke-width: 8; }
+.g-fill  { stroke: var(--acs); stroke-width: 12; }
+.g-prog  {
+  stroke: var(--ac);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 251.3;
+  stroke-dashoffset: 251.3;
+  transition: stroke-dashoffset .9s cubic-bezier(.2, .7, .2, 1);
+}
+.gauge-info b {
+  display: block;
+  font: 700 38px/1 "Bricolage Grotesque", sans-serif;
+  color: var(--ink);
+}
+.gauge-info .target { font-size: 14px; color: var(--mut); }
+.eta { font-size: 14px; color: var(--mut); margin-top: 6px; }
+
+/* ── Form elements ───────────────────────────────────────────────────────── */
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 16px 0 6px;
+  color: var(--ink);
+}
+input, textarea, select {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--sf);
+  border: 1.5px solid var(--ln);
+  border-radius: var(--rad-sm);
+  padding: 12px 14px;
+  min-height: 48px;
+  transition: border-color .15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+textarea { min-height: 112px; resize: vertical; }
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--ac);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 20%, transparent);
+}
+input[type="checkbox"] {
+  width: 20px;
+  min-height: 20px;
+  accent-color: var(--ac);
+  flex: none;
+}
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235B6B67' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+.row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.row-3 label { margin-top: 10px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row-2 label { margin-top: 10px; }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 600 15px Figtree, sans-serif;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1.5px solid transparent;
+  border-radius: var(--rad-sm);
+  background: var(--ac);
+  color: #fff;
+  cursor: pointer;
+  transition: transform .12s, background .15s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.btn:active { transform: scale(.97); }
+.btn:hover  { background: var(--acm); }
+.btn.ghost  { background: transparent; color: var(--ac); border-color: var(--ln); }
+.btn.ghost:hover { background: var(--acs); }
+.btn.full   { width: 100%; }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn.sm { min-height: 38px; padding: 0 14px; font-size: 13px; }
+.btn.danger { background: #c0392b; }
+.btn.danger:hover { background: #a93226; }
+
+/* ── Chips ───────────────────────────────────────────────────────────────── */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+.chip {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--ln);
+  background: var(--sf);
+  color: var(--ink);
+  font: 600 13px Figtree, sans-serif;
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip.on { background: var(--ac); color: #fff; border-color: var(--ac); }
+.chip:hover:not(.on) { background: var(--acs); }
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: var(--rad);
+  padding: 16px 18px;
+  margin: 10px 0;
+}
+
+/* ── Week list items ─────────────────────────────────────────────────────── */
+.wk-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-left: 5px solid var(--ln);
+  border-radius: var(--rad-sm);
+  padding: 14px 16px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  margin: 8px 0;
+  transition: border-color .12s, background .12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.wk-item:hover { background: var(--sf2); }
+.wk-item b  { display: block; font-size: 16px; margin-bottom: 2px; }
+.wk-item .wk-meta { font-size: 13px; color: var(--mut); }
+.wk-item.s1 { border-left-color: var(--am); }
+.wk-item.s2 { border-left-color: var(--ac); background: var(--acs); }
+.wk-item.s3 { border-left-color: var(--ac); }
+
+/* ── Day block (in week view) ────────────────────────────────────────────── */
+.day-block {
+  border-top: 1px solid var(--ln);
+  padding: 14px 0;
+}
+.day-block p { white-space: pre-wrap; font-size: 15px; margin: 4px 0; }
+
+/* ── Banner warnings ─────────────────────────────────────────────────────── */
+.banner {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: var(--ams);
+  color: var(--am);
+  border-radius: var(--rad-sm);
+  padding: 13px 16px;
+  font: 500 14px Figtree, sans-serif;
+  margin: 10px 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.banner:hover { filter: brightness(.97); }
+
+/* ── Saved indicator ─────────────────────────────────────────────────────── */
+.save-indicator {
+  font-size: 13px;
+  color: var(--ac);
+  opacity: 0;
+  transition: opacity .2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+.save-indicator.on { opacity: 1; }
+
+/* ── Status pill ─────────────────────────────────────────────────────────── */
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--sf2);
+  color: var(--mut);
+}
+.pill.green { background: var(--acs); color: var(--ac); }
+.pill.amber { background: var(--ams); color: var(--am); }
+
+/* ── Top row ─────────────────────────────────────────────────────────────── */
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ── Mic button ──────────────────────────────────────────────────────────── */
+#mic-btn {
+  position: relative;
+  overflow: hidden;
+}
+#mic-btn.recording {
+  background: #e74c3c;
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(231,76,60,.4); }
+  50%       { box-shadow: 0 0 0 8px rgba(231,76,60,0); }
+}
+
+/* ── Bottom nav ──────────────────────────────────────────────────────────── */
+nav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background: var(--sf);
+  border-top: 1px solid var(--ln);
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 100;
+}
+nav button {
+  flex: 1;
+  max-width: 130px;
+  min-height: 54px;
+  border: 0;
+  border-radius: var(--rad-sm);
+  background: none;
+  color: var(--mut);
+  font: 600 11.5px Figtree, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+  -webkit-tap-highlight-color: transparent;
+}
+nav button.on { background: var(--acs); color: var(--ac); }
+nav button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── Toast ───────────────────────────────────────────────────────────────── */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(10px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 18px;
+  border-radius: var(--rad-sm);
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  max-width: 90vw;
+  text-align: center;
+  z-index: 200;
+}
+#toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Loader ──────────────────────────────────────────────────────────────── */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  z-index: 999;
+  transition: opacity .3s;
+}
+#loader.hide { opacity: 0; pointer-events: none; }
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--ln);
+  border-top-color: var(--ac);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Offline badge ───────────────────────────────────────────────────────── */
+#offline-badge {
+  display: none;
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--am);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  z-index: 150;
+}
+#offline-badge.on { display: block; }
+
+/* ── Divider ─────────────────────────────────────────────────────────────── */
+.divider { border: none; border-top: 1px solid var(--ln); margin: 20px 0; }
+
+/* ── Checklist ───────────────────────────────────────────────────────────── */
+.checklist { list-style: none; }
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ln);
+  font-size: 15px;
+}
+.checklist li:last-child { border-bottom: none; }
+.check-icon { font-size: 18px; flex: none; }
+
+/* ── Animations ──────────────────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp .18s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <p class="mut sm">Loading your journal…</p>
+</div>
+
+<div id="offline-badge">📡 Offline – changes will sync when back online</div>
+
+<main id="app"></main>
+
+<nav id="nav">
+  <button data-tab="today" aria-label="Today">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Today
+  </button>
+  <button data-tab="weeks" aria-label="Weeks">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    Weeks
+  </button>
+  <button data-tab="journal" aria-label="Journal">
+    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    Journal
+  </button>
+  <button data-tab="me" aria-label="Me">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+    Me
+  </button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CONSTANTS & HELPERS
+// ══════════════════════════════════════════════════════════════════════════════
+const MN  = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const WD  = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const DLN = ["S","M","T","W","T","F","S"];
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const $ = id => document.getElementById(id);
+const pd = s => { const [y,mo,d] = s.split("-").map(Number); return new Date(y, mo-1, d); };
+const fd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const today = () => fd(new Date());
+const lbl = s => { const d = pd(s); return MN[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); };
+const addDays = (s,n) => { const d = pd(s); d.setDate(d.getDate()+n); return fd(d); };
+const monOf = s => addDays(s, -((pd(s).getDay()+6)%7)); // Monday of that week
+const numFmt = n => (Math.round(n*10)/10).toLocaleString("en-US");
+const debounce = (fn, ms=600) => { let t; return (...a) => { clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; };
+
+// ══════════════════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════════════════
+const S = {
+  uid: null,
+  cfg: {},
+  entries: {},   // keyed by "YYYY-MM-DD"
+  weeks: {},     // keyed by week number
+  tab: "today",
+  date: today(),
+  weekView: null,  // week number when in week drill-down
+  ready: false,
+  online: navigator.onLine,
+  pendingSync: {},  // { key: { type, payload } } – offline queue
+};
+
+// ══════════════════════════════════════════════════════════════════════════════
+// UID – stored in localStorage, stable per browser
+// ══════════════════════════════════════════════════════════════════════════════
+function getUID() {
+  let id = localStorage.getItem("ojt_uid");
+  if (!id) {
+    id = "u_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8);
+    localStorage.setItem("ojt_uid", id);
+  }
+  return id;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// API CLIENT
+// ══════════════════════════════════════════════════════════════════════════════
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { "Content-Type": "application/json", "x-uid": S.uid },
+  };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const res = await fetch("/api" + path, opts);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: "Network error" }));
+    throw new Error(err.error || `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// OFFLINE QUEUE
+// ══════════════════════════════════════════════════════════════════════════════
+function queueSync(key, type, payload) {
+  S.pendingSync[key] = { type, payload };
+  localStorage.setItem("ojt_pending", JSON.stringify(S.pendingSync));
+}
+
+function loadPendingQueue() {
+  try {
+    const raw = localStorage.getItem("ojt_pending");
+    if (raw) S.pendingSync = JSON.parse(raw);
+  } catch {}
+}
+
+async function flushQueue() {
+  const keys = Object.keys(S.pendingSync);
+  if (!keys.length) return;
+  for (const key of keys) {
+    const { type, payload } = S.pendingSync[key];
+    try {
+      if (type === "entry")  await api("PUT", `/entries/${payload.date}`, payload);
+      if (type === "week")   await api("PUT", `/weeks/${payload.weekNum}`, payload);
+      if (type === "config") await api("PUT", "/config", payload);
+      delete S.pendingSync[key];
+    } catch {}
+  }
+  localStorage.setItem("ojt_pending", JSON.stringify(S.pendingSync));
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TOAST & FLASH
+// ══════════════════════════════════════════════════════════════════════════════
+let toastTimer;
+function toast(msg, dur=3000) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), dur);
+}
+
+function flashSaved() {
+  const el = document.querySelector(".save-indicator");
+  if (!el) return;
+  el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DATE & WEEK MATH
+// ══════════════════════════════════════════════════════════════════════════════
+const w1Start = () => S.cfg.startDate ? monOf(S.cfg.startDate) : null;
+const weekNum = s => {
+  const w1 = w1Start();
+  if (!w1) return 0;
+  return Math.round((pd(monOf(s)) - pd(w1)) / 6048e5) + 1;
+};
+const weekMon = n => addDays(w1Start(), (n-1)*7);
+const weekDays = n => [0,1,2,3,4,5,6].map(i => addDays(weekMon(n), i));
+const isWorkDay = s => (S.cfg.workDays||[1,2,3,4,5]).includes(pd(s).getDay()) && !(S.cfg.holidays||[]).includes(s);
+
+function weekRange(n) {
+  const start = S.cfg.startDate || "";
+  const a = weekDays(n).filter(s => s >= start && isWorkDay(s));
+  if (!a.length) return [weekMon(n), addDays(weekMon(n),4)];
+  return [a[0], a[a.length-1]];
+}
+const weekLabel = n => { const [a,b] = weekRange(n); return lbl(a) + " – " + lbl(b); };
+
+// ══════════════════════════════════════════════════════════════════════════════
+// HOURS MATH
+// ══════════════════════════════════════════════════════════════════════════════
+function entryHours(e) {
+  if (!e || !e.timeIn || !e.timeOut) return 0;
+  const toMin = t => +t.slice(0,2)*60 + +t.slice(3,5);
+  const brk = e.breakMin != null ? e.breakMin : (S.cfg.breakMin != null ? S.cfg.breakMin : 60);
+  return Math.max(0, toMin(e.timeOut) - toMin(e.timeIn) - brk) / 60;
+}
+const totalHours = () => Object.values(S.entries).reduce((a,e) => a+entryHours(e), 0);
+const targetHours = () => S.cfg.targetHours || 1800;
+const weekHours = n => weekDays(n).reduce((a,s) => a+entryHours(S.entries[s]), 0);
+
+function missedDays() {
+  const start = S.cfg.startDate;
+  if (!start) return [];
+  const t = today();
+  const from = start < addDays(t,-30) ? addDays(t,-30) : start;
+  const out = [];
+  for (let d=from; d<t; d=addDays(d,1)) {
+    const e = S.entries[d];
+    if (isWorkDay(d) && !(e && (e.did||entryHours(e)))) out.push(d);
+  }
+  return out;
+}
+
+function eta() {
+  const remaining = targetHours() - totalHours();
+  if (remaining <= 0) return "";
+  const hpd = S.cfg.hoursPerDay || 8;
+  let days = Math.ceil(remaining / hpd);
+  let d = today();
+  if (entryHours(S.entries[d]) > 0) d = addDays(d, 1);
+  for (let i=0; i<900; i++) {
+    if (isWorkDay(d) && --days <= 0) return d;
+    d = addDays(d, 1);
+  }
+  return "";
+}
+
+function weekEntries(n) {
+  return weekDays(n).filter(s => {
+    const e = S.entries[s];
+    return e && (e.did || e.learned || e.problems || entryHours(e));
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// RENDER ENGINE
+// ══════════════════════════════════════════════════════════════════════════════
+let renderTimer;
+function schedRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(render, 30);
+}
+
+function render() {
+  if (!S.ready) return;
+  const app = $("app");
+  const html =
+    S.tab === "today"   ? renderToday()  :
+    S.tab === "weeks"   ? (S.weekView != null ? renderWeek(S.weekView) : renderWeeks()) :
+    S.tab === "journal" ? renderJournal() :
+    renderMe();
+
+  app.innerHTML = html;
+  app.classList.remove("fade-up");
+  void app.offsetWidth;
+  app.classList.add("fade-up");
+
+  document.querySelectorAll("nav button").forEach(b =>
+    b.classList.toggle("on", b.dataset.tab === S.tab)
+  );
+
+  if (S.tab === "today") updateGauge();
+  applyTheme();
+}
+
+// ── TODAY ────────────────────────────────────────────────────────────────────
+function renderToday() {
+  const d = S.date;
+  const e = S.entries[d] || {};
+  const dt = pd(d);
+  const missed = missedDays();
+  const wn = weekNum(d);
+  const brk = e.breakMin != null ? e.breakMin : (S.cfg.breakMin != null ? S.cfg.breakMin : 60);
+
+  return `
+<div class="top-row" style="margin-bottom:4px">
+  <div>
+    <h1>${WD[dt.getDay()]}</h1>
+    <p class="mut sm">${lbl(d)}${S.cfg.startDate && wn > 0 ? ` &middot; Week ${wn}` : ""}</p>
+  </div>
+  <span class="save-indicator" id="save-ind">✓ Saved</span>
+</div>
+
+<div class="hero">
+  <svg class="gauge" viewBox="0 0 100 100" aria-hidden="true">
+    <circle class="g-track" cx="50" cy="50" r="40"/>
+    <circle class="g-fill"  cx="50" cy="50" r="40"/>
+    <circle class="g-prog" id="g-prog" cx="50" cy="50" r="40"/>
+  </svg>
+  <div class="gauge-info">
+    <b id="g-val">${numFmt(totalHours())}</b>
+    <span class="target">of ${numFmt(targetHours())} hours</span>
+    <p class="eta" id="g-eta"></p>
+  </div>
+</div>
+
+${!S.cfg.startDate ? `<button class="banner" data-action="go-me">⚠️ Set your start date in Me first.</button>` : ""}
+${missed.length ? `<button class="banner" data-action="go-missed" data-d="${esc(missed[0])}">${missed.length} workday${missed.length>1?"s":""} without notes — tap to open ${lbl(missed[0])}.</button>` : ""}
+
+<label for="f-date">Date</label>
+<input id="f-date" type="date" value="${esc(d)}" max="${today()}">
+
+<div class="row-3">
+  <div><label for="f-in">Time in</label><input id="f-in" type="time" value="${esc(e.timeIn||"")}"></div>
+  <div><label for="f-out">Time out</label><input id="f-out" type="time" value="${esc(e.timeOut||"")}"></div>
+  <div><label for="f-brk">Break (min)</label><input id="f-brk" type="number" min="0" max="480" inputmode="numeric" value="${brk}"></div>
+</div>
+
+<div class="top-row">
+  <label for="f-did" style="margin:16px 0 6px">What I did</label>
+  <button class="btn ghost sm" id="mic-btn" data-action="mic" aria-label="Voice input" title="Voice input" style="margin-top:14px">🎙 Voice</button>
+</div>
+<textarea id="f-did" placeholder="Tasks you worked on today…">${esc(e.did||"")}</textarea>
+
+<label for="f-lrn">What I learned</label>
+<textarea id="f-lrn" placeholder="New skills, tools, or ideas…">${esc(e.learned||"")}</textarea>
+
+<label for="f-prb">Problems &amp; how I fixed them</label>
+<textarea id="f-prb" placeholder="Optional — challenges you faced">${esc(e.problems||"")}</textarea>
+`.trim();
+}
+
+function updateGauge() {
+  const prog = document.getElementById("g-prog");
+  const valEl = document.getElementById("g-val");
+  const etaEl = document.getElementById("g-eta");
+  if (!prog) return;
+  const t = totalHours();
+  const pct = Math.min(1, t / targetHours());
+  prog.style.strokeDashoffset = 251.3 * (1-pct);
+  if (valEl) valEl.textContent = numFmt(t);
+  if (etaEl) {
+    const left = targetHours() - t;
+    const e = eta();
+    if (left <= 0) {
+      etaEl.textContent = "🎉 Target reached!";
+    } else {
+      etaEl.textContent = numFmt(left) + " hrs left" + (e ? " · finish ~" + lbl(e) : "");
+    }
+  }
+}
+
+// ── WEEKS ────────────────────────────────────────────────────────────────────
+function renderWeeks() {
+  if (!S.cfg.startDate) return `
+<h1>Weeks</h1>
+<p class="mut" style="margin-top:8px">Set your OJT start date in <strong>Me</strong> first so weeks can be calculated.</p>
+<button class="btn full" style="margin-top:16px" data-action="go-me">Open Me</button>`;
+
+  const curWk = weekNum(today());
+  if (curWk < 1) return `
+<h1>Weeks</h1>
+<p class="mut" style="margin-top:8px">Your OJT starts on ${lbl(S.cfg.startDate)}. Week cards will appear then.</p>`;
+
+  let html = `<h1>Weeks</h1><p class="mut sm" style="margin-top:4px">Tap a week to view and write its report.</p>`;
+  for (let i=curWk; i>=1; i--) {
+    const w = S.weeks[i] || {};
+    const wEntries = weekEntries(i);
+    const status = w.isFinal ? 3 : w.summary ? 2 : wEntries.length ? 1 : 0;
+    const labels = ["No notes yet","Notes ready","Drafted","Final"];
+    const cls = ["","s1","s2","s3"][status];
+    html += `<button class="wk-item ${cls}" data-action="open-week" data-n="${i}">
+<b>Week ${i}</b>
+<span class="wk-meta">${weekLabel(i)}</span><br>
+<span class="wk-meta">${numFmt(weekHours(i))} hrs &middot; ${labels[status]}</span>
+</button>`;
+  }
+  return html;
+}
+
+function renderWeek(n) {
+  const w = S.weeks[n] || {};
+  const ents = weekEntries(n);
+
+  const daysHtml = ents.length
+    ? ents.map(s => {
+        const e = S.entries[s];
+        const dt = pd(s);
+        return `<div class="day-block">
+<div class="top-row">
+  <strong>${WD[dt.getDay()]}, ${lbl(s)}</strong>
+  <span class="pill ${entryHours(e) > 0 ? "green" : ""}">${numFmt(entryHours(e))} hrs</span>
+</div>
+${e.did     ? `<p><span class="bold">Did:</span> ${esc(e.did)}</p>` : ""}
+${e.learned ? `<p><span class="bold">Learned:</span> ${esc(e.learned)}</p>` : ""}
+${e.problems? `<p><span class="bold">Problems:</span> ${esc(e.problems)}</p>` : ""}
+</div>`;
+      }).join("")
+    : `<p class="mut">No daily notes for this week yet. Add them in <strong>Today</strong>.</p>`;
+
+  return `
+<button class="btn ghost" data-action="back" style="margin-bottom:16px">← Back to Weeks</button>
+<div class="top-row">
+  <h2>Week ${n}</h2>
+  ${w.isFinal ? `<span class="pill green">Final</span>` : ""}
+</div>
+<p class="mut sm">${weekLabel(n)} &middot; ${numFmt(weekHours(n))} hours logged</p>
+
+<h3>Daily notes</h3>
+${daysHtml}
+
+<h3>Weekly report</h3>
+<button class="btn full" id="gen-btn" data-action="gen" data-n="${n}" style="margin:10px 0">
+  ${w.summary ? "✏️ Regenerate report" : "✨ Generate weekly report"}
+</button>
+
+<label for="w-sum">Summary of activities</label>
+<textarea id="w-sum" data-wn="${n}" data-wf="summary" style="min-height:160px">${esc(w.summary||"")}</textarea>
+
+<label for="w-ins">Learnings and insights</label>
+<textarea id="w-ins" data-wn="${n}" data-wf="insights" style="min-height:140px">${esc(w.insights||"")}</textarea>
+
+<label class="top-row" style="font-weight:500;cursor:pointer;margin-top:16px">
+  <input type="checkbox" data-action="toggle-final" data-n="${n}" ${w.isFinal?"checked":""}>
+  Mark this week as final
+</label>
+
+<span class="save-indicator" id="save-ind">✓ Saved</span>
+`.trim();
+}
+
+// ── JOURNAL ──────────────────────────────────────────────────────────────────
+function renderJournal() {
+  const cfg = S.cfg;
+  if (!cfg.startDate) return `
+<h1>Journal</h1>
+<p class="mut" style="margin-top:8px">Set your start date in <strong>Me</strong> to generate your full journal sections.</p>
+<button class="btn full" style="margin-top:16px" data-action="go-me">Open Me</button>`;
+
+  const curWk = weekNum(today());
+  const totalW = Math.max(0, curWk);
+  const doneW  = Object.values(S.weeks).filter(w => w.isFinal).length;
+  const totalE = Object.values(S.entries).filter(e => e.did||entryHours(e)).length;
+  const hrs    = totalHours();
+
+  const checks = [
+    { label: "Start date and schedule configured", done: !!cfg.startDate },
+    { label: "At least one daily entry logged",    done: totalE > 0 },
+    { label: "Writing voice/samples added",        done: !!(cfg.voice && cfg.voice.length > 20) },
+    { label: `Week reports written (${doneW} / ${totalW} weeks)`, done: totalW > 0 && doneW >= totalW },
+    { label: `Hours on track (${numFmt(hrs)} / ${numFmt(targetHours())} hrs)`, done: hrs >= targetHours() },
+  ];
+
+  const checksHtml = checks.map(c => `
+<li>
+  <span class="check-icon">${c.done ? "✅" : "⬜"}</span>
+  <span>${c.label}</span>
+</li>`).join("");
+
+  const wkTableRows = (() => {
+    if (curWk < 1) return `<p class="mut sm">No weeks yet.</p>`;
+    let rows = "";
+    for (let i=1; i<=curWk; i++) {
+      const w = S.weeks[i] || {};
+      const ents = weekEntries(i);
+      rows += `<tr>
+<td style="padding:8px 10px;border-bottom:1px solid var(--ln)">Week ${i}</td>
+<td style="padding:8px 10px;border-bottom:1px solid var(--ln)">${numFmt(weekHours(i))} hrs</td>
+<td style="padding:8px 10px;border-bottom:1px solid var(--ln)">${ents.length} days</td>
+<td style="padding:8px 10px;border-bottom:1px solid var(--ln)">${w.isFinal ? "✅ Final" : w.summary ? "📝 Drafted" : "⬜ Empty"}</td>
+</tr>`;
+    }
+    return `<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr>
+<th style="padding:8px 10px;border-bottom:2px solid var(--ln);text-align:left">Week</th>
+<th style="padding:8px 10px;border-bottom:2px solid var(--ln);text-align:left">Hours</th>
+<th style="padding:8px 10px;border-bottom:2px solid var(--ln);text-align:left">Days</th>
+<th style="padding:8px 10px;border-bottom:2px solid var(--ln);text-align:left">Status</th>
+</tr></thead><tbody>${rows}</tbody></table>`;
+  })();
+
+  return `
+<h1>Journal</h1>
+<p class="mut sm" style="margin-top:4px">Track what's ready for submission.</p>
+
+<div class="card" style="margin-top:16px">
+  <div class="top-row">
+    <div>
+      <b style="font-size:28px">${numFmt(hrs)}</b>
+      <span class="mut"> / ${numFmt(targetHours())} hrs</span>
+    </div>
+    <span class="pill ${hrs >= targetHours() ? "green" : "amber"}">${hrs >= targetHours() ? "Target reached" : Math.round(hrs/targetHours()*100) + "% done"}</span>
+  </div>
+</div>
+
+<h3>Submission checklist</h3>
+<ul class="checklist">${checksHtml}</ul>
+
+<h3>Week-by-week overview</h3>
+${wkTableRows}
+
+<hr class="divider">
+
+<h3>Generate full journal sections</h3>
+<p class="mut sm">These sections go into the front and back matter of your CTU journal. Only available once you have enough weekly notes.</p>
+
+<button class="btn full" data-action="gen-section" data-sec="acknowledgment" style="margin:6px 0" ${totalE < 5 ? "disabled title='Add more daily notes first'" : ""}>✨ Generate Acknowledgment</button>
+<button class="btn full" data-action="gen-section" data-sec="introduction"   style="margin:6px 0" ${totalE < 5 ? "disabled title='Add more daily notes first'" : ""}>✨ Generate Introduction</button>
+<button class="btn full" data-action="gen-section" data-sec="conclusion"      style="margin:6px 0" ${totalE < 10 ? "disabled title='Add more daily notes first'" : ""}>✨ Generate Conclusion</button>
+<button class="btn full" data-action="gen-section" data-sec="learned"         style="margin:6px 0" ${totalE < 10 ? "disabled title='Add more daily notes first'" : ""}>✨ Generate Things Learned</button>
+<button class="btn full" data-action="gen-section" data-sec="recommendations" style="margin:6px 0" ${totalE < 10 ? "disabled title='Add more daily notes first'" : ""}>✨ Generate Recommendations</button>
+
+<div id="section-output" style="margin-top:16px"></div>
+
+<hr class="divider">
+
+<h3>Export &amp; backup</h3>
+<p class="mut sm">Download all your data as a JSON file — restore it anytime if you switch devices.</p>
+<button class="btn ghost full" data-action="export-json" style="margin-top:8px">⬇ Export backup (.json)</button>
+<label for="import-file" style="margin-top:12px">Import backup (.json)</label>
+<input type="file" id="import-file" accept=".json" style="margin-top:4px">
+`.trim();
+}
+
+// ── ME ───────────────────────────────────────────────────────────────────────
+function renderMe() {
+  const c = S.cfg;
+  const days = c.workDays || [1,2,3,4,5];
+  const field = (k,l,t,ph) =>
+    `<label for="c-${k}">${l}</label><input id="c-${k}" data-ck="${k}" type="${t||"text"}" placeholder="${ph||""}" value="${esc(c[k]||"")}">`;
+
+  return `
+<h1>Me</h1>
+<p class="mut sm" style="margin-top:4px">Your details, schedule, and writing voice.</p>
+
+<h3>Schedule</h3>
+${field("startDate","OJT start date","date","")}
+
+<label>Work days</label>
+<div class="chips">
+  ${[1,2,3,4,5,6,0].map(i => `<button class="chip ${days.includes(i)?"on":""}" data-action="toggle-day" data-d="${i}" aria-label="${WD[i]}" aria-pressed="${days.includes(i)}">${DLN[i]}</button>`).join("")}
+</div>
+
+<div class="row-3">
+  <div>${field("hoursPerDay","Hrs / day","number","8")}</div>
+  <div>${field("breakMin","Break (min)","number","60")}</div>
+  <div>${field("targetHours","Total hrs","number","1800")}</div>
+</div>
+
+<label for="hol-add">Holidays &amp; days off</label>
+<div style="display:flex;gap:8px;align-items:flex-end">
+  <input id="hol-add" type="date" style="flex:1">
+  <button class="btn ghost" data-action="add-holiday" style="flex:none;margin-top:0">Add</button>
+</div>
+<div class="chips" style="margin-top:8px">
+  ${(c.holidays||[]).map(s => `<button class="chip" data-action="del-holiday" data-d="${esc(s)}" aria-label="Remove ${lbl(s)}">${lbl(s)} ✕</button>`).join("") || `<span class="mut sm">No holidays added</span>`}
+</div>
+
+<h3>Personal details</h3>
+${field("name","Full name")}
+${field("course","Course, year and section","text","BIT Electronics Technology – IV")}
+${field("company","Company / office")}
+${field("address","Company address")}
+${field("department","Department assigned")}
+${field("supervisor","Supervisor")}
+${field("coordinator","OJT coordinator")}
+
+<h3>Writing voice</h3>
+<label for="c-voice">Paste 2–3 samples of your own writing</label>
+<textarea id="c-voice" data-ck="voice" style="min-height:180px" placeholder="A paragraph from a past report, or describe your day in your own words…">${esc(c.voice||"")}</textarea>
+
+<div class="row-2">
+  <div>
+    <label for="c-tone">Tone</label>
+    <select id="c-tone" data-ck="tone">
+      <option value="simple" ${(c.tone||"simple")==="simple"?"selected":""}>Simple and natural</option>
+      <option value="formal" ${c.tone==="formal"?"selected":""}>Formal but plain</option>
+    </select>
+  </div>
+  <div>
+    <label for="c-lang">Language</label>
+    <select id="c-lang" data-ck="language">
+      <option value="en" ${(c.language||"en")==="en"?"selected":""}>English</option>
+      <option value="tl" ${c.language==="tl"?"selected":""}>English + light Taglish</option>
+    </select>
+  </div>
+</div>
+
+<h3>Appearance</h3>
+<select data-ck="theme" aria-label="Theme">
+  <option value=""    ${!c.theme?"selected":""}>Follow device theme</option>
+  <option value="light" ${c.theme==="light"?"selected":""}>Always light</option>
+  <option value="dark"  ${c.theme==="dark" ?"selected":""}>Always dark</option>
+</select>
+
+<span class="save-indicator" id="save-ind" style="display:block;margin-top:12px">✓ Saved</span>
+`.trim();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// THEME
+// ══════════════════════════════════════════════════════════════════════════════
+function applyTheme() {
+  const t = S.cfg.theme;
+  if (t) document.documentElement.dataset.theme = t;
+  else delete document.documentElement.dataset.theme;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SAVE HELPERS
+// ══════════════════════════════════════════════════════════════════════════════
+const saveEntry = debounce(async (date) => {
+  const e = S.entries[date];
+  if (!e) return;
+  try {
+    await api("PUT", `/entries/${date}`, e);
+    flashSaved();
+  } catch {
+    queueSync(`entry_${date}`, "entry", e);
+    flashSaved();
+  }
+}, 800);
+
+const saveWeek = debounce(async (n) => {
+  const w = S.weeks[n];
+  if (!w) return;
+  try {
+    await api("PUT", `/weeks/${n}`, w);
+    flashSaved();
+  } catch {
+    queueSync(`week_${n}`, "week", w);
+    flashSaved();
+  }
+}, 800);
+
+const saveConfig = debounce(async () => {
+  try {
+    await api("PUT", "/config", S.cfg);
+    flashSaved();
+  } catch {
+    queueSync("config", "config", S.cfg);
+    flashSaved();
+  }
+}, 800);
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ENTRY SAVE FROM FORM
+// ══════════════════════════════════════════════════════════════════════════════
+function collectEntry(date) {
+  const get = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+  const e = {
+    date,
+    timeIn:   get("f-in"),
+    timeOut:  get("f-out"),
+    breakMin: parseInt(get("f-brk"), 10) || 0,
+    did:      get("f-did"),
+    learned:  get("f-lrn"),
+    problems: get("f-prb"),
+  };
+  S.entries[date] = e;
+  updateGauge();
+  saveEntry(date);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// REPORT GENERATION (calls AI endpoint or degrades gracefully)
+// ══════════════════════════════════════════════════════════════════════════════
+async function generateWeekReport(n) {
+  const btn = document.getElementById("gen-btn");
+  const ents = weekEntries(n);
+  if (!ents.length) { toast("Add daily notes for this week first."); return; }
+
+  const notes = ents.map(s => {
+    const e = S.entries[s];
+    return `${WD[pd(s).getDay()]}: Did: ${e.did||"-"} | Learned: ${e.learned||"-"} | Problems: ${e.problems||"-"}`;
+  }).join("\n");
+
+  const cfg = S.cfg;
+  const prompt = `You write the weekly OJT report of a Filipino college student (${cfg.course||"BIT Electronics Technology"}), in first person, past tense.
+Rules: use ONLY facts from the notes. Do not invent tasks, tools, names, or numbers. Do not state calendar dates. Write plain, concrete sentences. No flowery words, no em dashes, no lists, no stock phrases like "valuable experience" or "enhanced my skills".
+Tone: ${cfg.tone==="formal"?"formal but plain":"simple and natural"}. Language: ${cfg.language==="tl"?"English with a little Taglish where natural":"English"}.
+Reply with JSON only: {"summary":"one paragraph 80-140 words on what I did this week","insights":"one paragraph 60-110 words on what I learned and problems solved"}
+Student writing samples (copy this voice): ${cfg.voice||"(none provided, keep it simple)"}
+Company: ${cfg.company||"-"}. Department: ${cfg.department||"-"}.
+Notes:
+${notes}`;
+
+  if (btn) { btn.disabled = true; btn.textContent = "✍️ Writing…"; }
+
+  try {
+    // Try the built-in claude SDK first (if running inside Claude claude)
+    let result;
+    if (typeof claude !== "undefined") {
+      const sm = await claude.use("sample").catch(() => null);
+      if (sm) result = await sm.json(prompt, { cache: false });
+    }
+
+    if (!result) {
+      // Degrade: build from raw notes
+      result = {
+        summary: ents.map(s => S.entries[s].did).filter(Boolean).join(" "),
+        insights: ents.map(s => S.entries[s].learned).filter(Boolean).join(" "),
+      };
+      toast("AI writing isn't available — filled in from your notes instead.");
+    }
+
+    S.weeks[n] = Object.assign({}, S.weeks[n], {
+      weekNum: n,
+      summary: String(result.summary || ""),
+      insights: String(result.insights || ""),
+    });
+    await api("PUT", `/weeks/${n}`, S.weeks[n]);
+    S.weekView = n;
+    render();
+    toast("Report written! Review and edit before marking final.");
+  } catch (err) {
+    toast("Couldn't write the report. Try again.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "✏️ Regenerate report"; }
+  }
+}
+
+async function generateSection(sec) {
+  const allEntries = Object.values(S.entries).filter(e => e.did||e.learned);
+  if (allEntries.length < 5) { toast("Add more daily notes first."); return; }
+
+  const out = $("section-output");
+  if (out) {
+    out.innerHTML = `<div class="card"><p class="mut">✍️ Generating ${sec}…</p></div>`;
+  }
+
+  const summary = allEntries
+    .sort((a,b) => a.date < b.date ? -1 : 1)
+    .slice(-30)
+    .map(e => `${e.date}: ${e.did||""} ${e.learned||""}`.trim())
+    .join("\n");
+
+  const cfg = S.cfg;
+  const sectionGuides = {
+    acknowledgment: "Write a formal acknowledgment (5 paragraphs) thanking the company, supervisor, coordinator, family, and colleagues. First person. Sincere but not over-the-top.",
+    introduction: "Write an introduction (5 paragraphs) covering background, purpose of OJT, company overview, what you expected to learn, and how the journal is organized.",
+    conclusion: "Write a conclusion (1 paragraph) summarizing overall experience, key takeaways, and how OJT has prepared you for your career.",
+    learned: "Write a 'Things Learned' section (5 paragraphs) covering technical skills, professional skills, teamwork, and personal growth observed during OJT.",
+    recommendations: "Write internship recommendations (2 paragraphs): one recommending the company to future students, one recommending improvements to the OJT program.",
+  };
+
+  const prompt = `You write OJT journal sections for a Filipino college student (${cfg.course||"BIT Electronics Technology"}).
+Rules: use only facts from the notes. First person, past tense. Plain concrete sentences. No flowery words.
+Tone: ${cfg.tone==="formal"?"formal but plain":"simple and natural"}. Language: ${cfg.language==="tl"?"English with light Taglish":"English"}.
+Reply with JSON: {"text":"the full section text with paragraph breaks using \\n\\n"}
+Student: ${cfg.name||"the student"}. Company: ${cfg.company||"-"}. Department: ${cfg.department||"-"}. Supervisor: ${cfg.supervisor||"-"}.
+Writing voice samples: ${cfg.voice||"(none, keep simple)"}
+Task: ${sectionGuides[sec]}
+Journal notes summary: ${summary}`;
+
+  try {
+    let text = "";
+    if (typeof claude !== "undefined") {
+      const sm = await claude.use("sample").catch(() => null);
+      if (sm) {
+        const r = await sm.json(prompt, { cache: false });
+        text = r.text || "";
+      }
+    }
+
+    if (!text) {
+      text = allEntries.map(e => e.did||"").filter(Boolean).join("\n\n");
+      toast("AI isn't available — filled with your notes instead.");
+    }
+
+    if (out) {
+      out.innerHTML = `<div class="card">
+<div class="top-row"><strong style="text-transform:capitalize">${sec}</strong><button class="btn sm ghost" data-action="copy-section" data-sec="${sec}">Copy text</button></div>
+<textarea style="min-height:200px;margin-top:10px" id="sec-${sec}">${esc(text)}</textarea>
+</div>`;
+    }
+  } catch {
+    if (out) out.innerHTML = `<div class="card"><p class="mut">Couldn't generate. Try again.</p></div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// EXPORT / IMPORT
+// ══════════════════════════════════════════════════════════════════════════════
+async function exportJSON() {
+  try {
+    const data = await api("GET", "/export");
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `ojt-backup-${today()}.json`; a.click();
+    URL.revokeObjectURL(url);
+    toast("Backup downloaded!");
+  } catch {
+    toast("Couldn't export. Check your connection.");
+  }
+}
+
+async function importJSON(file) {
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    await api("POST", "/import", data);
+    toast("Import complete! Reloading data…");
+    await loadAll();
+    render();
+  } catch {
+    toast("Import failed — make sure it's a valid backup file.");
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// VOICE DICTATION
+// ══════════════════════════════════════════════════════════════════════════════
+let recognition = null;
+let recTarget = "f-did";
+
+function setupVoice() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) return;
+  recognition = new SpeechRec();
+  recognition.lang = "en-PH";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onresult = (ev) => {
+    const t = ev.results[0][0].transcript;
+    const el = document.getElementById(recTarget);
+    if (el) {
+      el.value += (el.value && !/\s$/.test(el.value) ? " " : "") + t;
+      collectEntry(S.date);
+    }
+  };
+  recognition.onerror = (ev) => {
+    if (ev.error === "not-allowed") toast("Microphone access was blocked.");
+    const btn = $app()?.querySelector("#mic-btn");
+    if (btn) btn.classList.remove("recording");
+  };
+  recognition.onend = () => {
+    const btn = document.getElementById("mic-btn");
+    if (btn) btn.classList.remove("recording");
+  };
+}
+
+function $app() { return $("app"); }
+
+// ══════════════════════════════════════════════════════════════════════════════
+// LOAD ALL DATA
+// ══════════════════════════════════════════════════════════════════════════════
+async function loadAll() {
+  const [cfg, entries, weeks] = await Promise.all([
+    api("GET", "/config"),
+    api("GET", "/entries"),
+    api("GET", "/weeks"),
+  ]);
+
+  S.cfg = cfg || {};
+
+  S.entries = {};
+  for (const e of (entries || [])) S.entries[e.date] = e;
+
+  S.weeks = {};
+  for (const w of (weeks || [])) S.weeks[w.weekNum] = w;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// OFFLINE FALLBACK – load from localStorage cache
+// ══════════════════════════════════════════════════════════════════════════════
+function loadFromCache() {
+  try {
+    const cfg = localStorage.getItem("ojt_cfg");
+    const entries = localStorage.getItem("ojt_entries");
+    const weeks = localStorage.getItem("ojt_weeks");
+    if (cfg) S.cfg = JSON.parse(cfg);
+    if (entries) S.entries = JSON.parse(entries);
+    if (weeks) S.weeks = JSON.parse(weeks);
+  } catch {}
+}
+
+function saveToCache() {
+  try {
+    localStorage.setItem("ojt_cfg", JSON.stringify(S.cfg));
+    localStorage.setItem("ojt_entries", JSON.stringify(S.entries));
+    localStorage.setItem("ojt_weeks", JSON.stringify(S.weeks));
+  } catch {}
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// EVENT DELEGATION
+// ══════════════════════════════════════════════════════════════════════════════
+function handleAction(el) {
+  const action = el.dataset.action || el.closest("[data-action]")?.dataset.action;
+  if (!action) return;
+  const target = el.dataset.action ? el : el.closest("[data-action]");
+  const d = target?.dataset;
+
+  switch (action) {
+    case "go-me":     S.tab = "me"; S.weekView = null; scrollTo(0,0); render(); break;
+    case "go-missed": S.date = d.d; S.tab = "today"; scrollTo(0,0); render(); break;
+    case "back":      S.weekView = null; render(); break;
+    case "open-week": S.weekView = +d.n; scrollTo(0,0); render(); break;
+    case "gen":       generateWeekReport(+d.n); break;
+    case "gen-section": generateSection(d.sec); break;
+    case "copy-section": {
+      const ta = document.getElementById(`sec-${d.sec}`);
+      if (ta) { navigator.clipboard?.writeText(ta.value).then(() => toast("Copied!")); }
+      break;
+    }
+    case "toggle-final": {
+      const n = +d.n;
+      S.weeks[n] = Object.assign({}, S.weeks[n]||{}, { weekNum: n, isFinal: target.checked });
+      saveWeek(n);
+      toast(target.checked ? "Week marked as final." : "Week reopened.");
+      render();
+      break;
+    }
+    case "toggle-day": {
+      const i = +d.d;
+      const days = S.cfg.workDays || [1,2,3,4,5];
+      S.cfg.workDays = days.includes(i) ? days.filter(x => x!==i) : [...days, i].sort((a,b)=>a-b);
+      saveConfig();
+      render();
+      break;
+    }
+    case "add-holiday": {
+      const inp = document.getElementById("hol-add");
+      const val = inp?.value;
+      if (!val) { toast("Pick a date first."); return; }
+      const hols = S.cfg.holidays || [];
+      if (!hols.includes(val)) S.cfg.holidays = [...hols, val].sort();
+      saveConfig();
+      render();
+      break;
+    }
+    case "del-holiday": {
+      S.cfg.holidays = (S.cfg.holidays||[]).filter(x => x !== d.d);
+      saveConfig();
+      render();
+      break;
+    }
+    case "mic": {
+      if (!recognition) { toast("Voice input isn't supported in this browser."); return; }
+      const btn = document.getElementById("mic-btn");
+      if (btn?.classList.contains("recording")) {
+        recognition.stop();
+      } else {
+        const active = document.activeElement?.id;
+        if (active && /^f-(did|lrn|prb)$/.test(active)) recTarget = active;
+        recognition.start();
+        if (btn) btn.classList.add("recording");
+      }
+      break;
+    }
+    case "export-json": exportJSON(); break;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// INPUT HANDLERS
+// ══════════════════════════════════════════════════════════════════════════════
+document.getElementById("app").addEventListener("input", e => {
+  const t = e.target;
+
+  // Today form fields
+  if (t.id && /^f-(in|out|brk|did|lrn|prb)$/.test(t.id)) {
+    collectEntry(S.date);
+    return;
+  }
+
+  // Week textarea fields
+  if (t.dataset.wn && t.dataset.wf) {
+    const n = +t.dataset.wn;
+    S.weeks[n] = Object.assign({}, S.weeks[n]||{}, { weekNum: n, [t.dataset.wf]: t.value });
+    saveWeek(n);
+    return;
+  }
+
+  // Config fields
+  if (t.dataset.ck) {
+    const k = t.dataset.ck;
+    const numFields = ["hoursPerDay","breakMin","targetHours"];
+    S.cfg[k] = numFields.includes(k) ? (t.value === "" ? null : +t.value) : t.value;
+    if (k === "theme") applyTheme();
+    saveConfig();
+    return;
+  }
+
+  // Import file
+  if (t.id === "import-file" && t.files?.[0]) {
+    importJSON(t.files[0]);
+  }
+});
+
+document.getElementById("app").addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "f-date" && t.value) {
+    S.date = t.value;
+    render();
+  }
+});
+
+document.getElementById("app").addEventListener("click", e => {
+  const btn = e.target.closest("button, [data-action]");
+  if (btn && btn.tagName !== "TEXTAREA") handleAction(btn);
+});
+
+document.getElementById("nav").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-tab]");
+  if (!btn) return;
+  S.tab = btn.dataset.tab;
+  S.weekView = null;
+  scrollTo(0, 0);
+  render();
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ONLINE / OFFLINE HANDLING
+// ══════════════════════════════════════════════════════════════════════════════
+window.addEventListener("online", async () => {
+  S.online = true;
+  document.getElementById("offline-badge").classList.remove("on");
+  await flushQueue();
+  saveToCache();
+});
+window.addEventListener("offline", () => {
+  S.online = false;
+  document.getElementById("offline-badge").classList.add("on");
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// BOOTSTRAP
+// ══════════════════════════════════════════════════════════════════════════════
+(async () => {
+  S.uid = getUID();
+  loadPendingQueue();
+  setupVoice();
+
+  try {
+    await loadAll();
+    saveToCache();
+  } catch (err) {
+    console.warn("Could not load from server, using cache:", err.message);
+    loadFromCache();
+    document.getElementById("offline-badge").classList.add("on");
+  }
+
+  // If no start date set, land on Me tab
+  if (!S.cfg.startDate) S.tab = "me";
+
+  S.ready = true;
+
+  // Fade out loader
+  const loader = document.getElementById("loader");
+  loader.classList.add("hide");
+  setTimeout(() => loader.remove(), 350);
+
+  render();
+
+  // Flush any queued offline changes
+  if (S.online) flushQueue();
+
+  // Periodic cache sync
+  setInterval(() => { if (S.online) { flushQueue(); saveToCache(); } }, 60000);
+})();
+</script>
+</body>
+</html>

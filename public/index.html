@@ -1309,7 +1309,7 @@ function saveToCache() {
 // ══════════════════════════════════════════════════════════════════════════════
 // EVENT DELEGATION
 // ══════════════════════════════════════════════════════════════════════════════
-function handleAction(el) {
+async function handleAction(el) {
   const action = el.dataset.action || el.closest("[data-action]")?.dataset.action;
   if (!action) return;
   const target = el.dataset.action ? el : el.closest("[data-action]");

@@ -80,8 +80,8 @@ body {
 #app {
   max-width: 580px;
   margin: 0 auto;
-  padding: 24px 18px 160px;
-  min-height: 100dvh;
+  padding: 24px 18px 24px;
+  min-height: calc(100dvh - 90px);
 }
 
 /* ── Typography ──────────────────────────────────────────────────────────── */
@@ -584,27 +584,19 @@ nav button:hover svg {
 
 /* ── Footer ──────────────────────────────────────────────────────────────── */
 footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
-  background: transparent;
-  padding: 12px 18px;
+  background: var(--bg);
+  padding: 16px 18px 20px;
   font-size: 11px;
   color: var(--mut);
   text-align: center;
-  z-index: 99;
-  opacity: 0.6;
-  transition: opacity .3s;
-}
-footer:hover {
-  opacity: 1;
+  margin-top: 60px;
+  border-top: 1px solid var(--ln);
 }
 footer .tech-stack {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 footer .dot {
   width: 3px;
@@ -750,6 +742,42 @@ footer .dot {
   font-size: 12px;
 }
 
+/* ── Collapsible sections ────────────────────────────────────────────────── */
+.collapsible-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  padding: 12px 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.collapsible-header h3 {
+  margin: 0;
+}
+.collapsible-toggle {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mut);
+  transition: transform .3s;
+}
+.collapsible-toggle.open {
+  transform: rotate(180deg);
+}
+.collapsible-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .3s ease-out, opacity .3s;
+  opacity: 0;
+}
+.collapsible-content.open {
+  max-height: 2000px;
+  opacity: 1;
+}
+
 /* ── Animations ──────────────────────────────────────────────────────────── */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(8px); }
@@ -881,17 +909,6 @@ footer .dot {
     Me
   </button>
 </nav>
-
-<footer id="footer">
-  <div>Vibe-coded by Vince Angelo Nailon</div>
-  <div class="tech-stack">
-    <span>Node.js</span>
-    <span class="dot"></span>
-    <span>Express</span>
-    <span class="dot"></span>
-    <span>MongoDB</span>
-  </div>
-</footer>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1148,13 +1165,26 @@ function render() {
   app.classList.add("transitioning");
   
   setTimeout(() => {
-    const html =
+    const content =
       S.tab === "today"   ? renderToday()  :
       S.tab === "weeks"   ? (S.weekView != null ? renderWeek(S.weekView) : renderWeeks()) :
       S.tab === "journal" ? renderJournal() :
       renderMe();
+    
+    const footer = `
+      <footer>
+        <div>Vibe-coded by Vince Angelo Nailon</div>
+        <div class="tech-stack">
+          <span>Node.js</span>
+          <span class="dot"></span>
+          <span>Express</span>
+          <span class="dot"></span>
+          <span>MongoDB</span>
+        </div>
+      </footer>
+    `;
 
-    app.innerHTML = html;
+    app.innerHTML = content + footer;
     app.classList.remove("transitioning", "fade-up");
     void app.offsetWidth;
     app.classList.add("fade-up");
@@ -1311,10 +1341,15 @@ function renderWeeks() {
     const status = w.isFinal ? 3 : w.summary ? 2 : wEntries.length ? 1 : 0;
     const labels = ["No notes yet","Notes ready","Drafted","Final"];
     const cls = ["","s1","s2","s3"][status];
+    
+    // Get department for this week (use first day of week)
+    const weekStart = weekMon(i);
+    const dept = getDepartmentForDate(weekStart);
+    
     html += `<button class="wk-item ${cls}" data-action="open-week" data-n="${i}">
 <b>Week ${i}</b>
 <span class="wk-meta">${weekLabel(i)}</span><br>
-<span class="wk-meta">${numFmt(weekHours(i))} hrs &middot; ${labels[status]}</span>
+<span class="wk-meta">${numFmt(weekHours(i))} hrs &middot; ${labels[status]}${dept ? ` &middot; ${dept}` : ""}</span>
 </button>`;
   }
   html += `</div>`;
@@ -1585,24 +1620,33 @@ ${deptHistoryHtml}
 ${field("supervisor","Supervisor")}
 ${field("coordinator","OJT coordinator")}
 
-<h3>Writing voice</h3>
-<label for="c-voice">Paste 2–3 samples of your own writing</label>
-<textarea id="c-voice" data-ck="voice" style="min-height:180px" placeholder="A paragraph from a past report, or describe your day in your own words…">${esc(c.voice||"")}</textarea>
-
-<div class="row-2">
-  <div>
-    <label for="c-tone">Tone</label>
-    <select id="c-tone" data-ck="tone">
-      <option value="simple" ${(c.tone||"simple")==="simple"?"selected":""}>Simple and natural</option>
-      <option value="formal" ${c.tone==="formal"?"selected":""}>Formal but plain</option>
-    </select>
+<div class="collapsible-header" data-action="toggle-collapsible" data-target="writing-voice">
+  <h3 style="margin:0">Writing voice</h3>
+  <div class="collapsible-toggle">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
   </div>
-  <div>
-    <label for="c-lang">Language</label>
-    <select id="c-lang" data-ck="language">
-      <option value="en" ${(c.language||"en")==="en"?"selected":""}>English</option>
-      <option value="tl" ${c.language==="tl"?"selected":""}>English + light Taglish</option>
-    </select>
+</div>
+<div id="writing-voice" class="collapsible-content">
+  <label for="c-voice">Paste 2–3 samples of your own writing</label>
+  <textarea id="c-voice" data-ck="voice" style="min-height:180px" placeholder="A paragraph from a past report, or describe your day in your own words…">${esc(c.voice||"")}</textarea>
+
+  <div class="row-2">
+    <div>
+      <label for="c-tone">Tone</label>
+      <select id="c-tone" data-ck="tone">
+        <option value="simple" ${(c.tone||"simple")==="simple"?"selected":""}>Simple and natural</option>
+        <option value="formal" ${c.tone==="formal"?"selected":""}>Formal but plain</option>
+      </select>
+    </div>
+    <div>
+      <label for="c-lang">Language</label>
+      <select id="c-lang" data-ck="language">
+        <option value="en" ${(c.language||"en")==="en"?"selected":""}>English</option>
+        <option value="tl" ${c.language==="tl"?"selected":""}>English + light Taglish</option>
+      </select>
+    </div>
   </div>
 </div>
 
@@ -2008,6 +2052,16 @@ async function handleAction(el) {
       window.location.href = "/login.html";
       break;
     case "export-json": exportJSON(); break;
+    case "toggle-collapsible": {
+      const targetId = target.dataset.target;
+      const content = document.getElementById(targetId);
+      const toggle = target.querySelector('.collapsible-toggle');
+      if (content && toggle) {
+        content.classList.toggle('open');
+        toggle.classList.toggle('open');
+      }
+      break;
+    }
   }
 }
 

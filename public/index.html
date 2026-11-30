@@ -103,6 +103,11 @@ p  { margin: 6px 0; }
   border-radius: var(--rad);
   padding: 18px 20px;
   border: 1px solid var(--ln);
+  transition: transform .3s, box-shadow .3s;
+}
+.hero:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--ac) 12%, transparent);
 }
 .gauge { width: 110px; height: 110px; transform: rotate(-90deg); flex: none; }
 .gauge circle { fill: none; }
@@ -115,11 +120,17 @@ p  { margin: 6px 0; }
   stroke-dasharray: 251.3;
   stroke-dashoffset: 251.3;
   transition: stroke-dashoffset .9s cubic-bezier(.2, .7, .2, 1);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ac) 40%, transparent));
 }
 .gauge-info b {
   display: block;
   font: 700 38px/1 "Bricolage Grotesque", sans-serif;
   color: var(--ink);
+  animation: countUp .6s ease-out;
+}
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .gauge-info .target { font-size: 14px; color: var(--mut); }
 .eta { font-size: 14px; color: var(--mut); margin-top: 6px; }
@@ -141,7 +152,7 @@ input, textarea, select {
   border-radius: var(--rad-sm);
   padding: 12px 14px;
   min-height: 48px;
-  transition: border-color .15s;
+  transition: border-color .2s, box-shadow .2s, transform .1s;
   -webkit-appearance: none;
   appearance: none;
 }
@@ -149,7 +160,11 @@ textarea { min-height: 112px; resize: vertical; }
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--ac);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 20%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 20%, transparent), 0 1px 3px color-mix(in srgb, var(--ink) 10%, transparent);
+  transform: translateY(-1px);
+}
+input:active, textarea:active {
+  transform: translateY(0);
 }
 input[type="checkbox"] {
   width: 20px;
@@ -182,19 +197,41 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   background: var(--ac);
   color: #fff;
   cursor: pointer;
-  transition: transform .12s, background .15s;
+  transition: transform .12s, background .15s, box-shadow .2s;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.3) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.btn:active::before {
+  opacity: 1;
 }
 .btn:active { transform: scale(.97); }
-.btn:hover  { background: var(--acm); }
+.btn:hover  { 
+  background: var(--acm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ac) 30%, transparent);
+}
 .btn.ghost  { background: transparent; color: var(--ac); border-color: var(--ln); }
-.btn.ghost:hover { background: var(--acs); }
+.btn.ghost:hover { 
+  background: var(--acs);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ac) 15%, transparent);
+}
 .btn.full   { width: 100%; }
 .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 .btn.sm { min-height: 38px; padding: 0 14px; font-size: 13px; }
 .btn.danger { background: #c0392b; }
-.btn.danger:hover { background: #a93226; }
+.btn.danger:hover { 
+  background: #a93226;
+  box-shadow: 0 2px 8px rgba(192, 57, 43, 0.3);
+}
 
 /* ── Chips ───────────────────────────────────────────────────────────────── */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
@@ -208,11 +245,33 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   color: var(--ink);
   font: 600 13px Figtree, sans-serif;
   cursor: pointer;
-  transition: background .12s, border-color .12s;
+  transition: background .12s, border-color .12s, transform .1s, box-shadow .2s;
   -webkit-tap-highlight-color: transparent;
+  position: relative;
+  overflow: hidden;
 }
-.chip.on { background: var(--ac); color: #fff; border-color: var(--ac); }
-.chip:hover:not(.on) { background: var(--acs); }
+.chip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(15,107,92,0.2) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.chip:active::after {
+  opacity: 1;
+}
+.chip.on { 
+  background: var(--ac); 
+  color: #fff; 
+  border-color: var(--ac);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ac) 25%, transparent);
+}
+.chip:hover:not(.on) { 
+  background: var(--acs);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--ac) 15%, transparent);
+}
 
 /* ── Cards ───────────────────────────────────────────────────────────────── */
 .card {
@@ -221,6 +280,11 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   border-radius: var(--rad);
   padding: 16px 18px;
   margin: 10px 0;
+  transition: transform .2s, box-shadow .2s;
+}
+.card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 /* ── Week list items ─────────────────────────────────────────────────────── */
@@ -237,15 +301,28 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   font: inherit;
   cursor: pointer;
   margin: 8px 0;
-  transition: border-color .12s, background .12s;
+  transition: border-color .12s, background .12s, transform .2s, box-shadow .2s;
   -webkit-tap-highlight-color: transparent;
 }
-.wk-item:hover { background: var(--sf2); }
+.wk-item:hover { 
+  background: var(--sf2);
+  transform: translateX(4px);
+  box-shadow: -4px 0 8px color-mix(in srgb, var(--ac) 15%, transparent);
+}
+.wk-item:active {
+  transform: translateX(2px) scale(0.99);
+}
 .wk-item b  { display: block; font-size: 16px; margin-bottom: 2px; }
 .wk-item .wk-meta { font-size: 13px; color: var(--mut); }
 .wk-item.s1 { border-left-color: var(--am); }
-.wk-item.s2 { border-left-color: var(--ac); background: var(--acs); }
-.wk-item.s3 { border-left-color: var(--ac); }
+.wk-item.s2 { 
+  border-left-color: var(--ac); 
+  background: var(--acs);
+}
+.wk-item.s3 { 
+  border-left-color: var(--ac);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ac) 12%, transparent);
+}
 
 /* ── Day block (in week view) ────────────────────────────────────────────── */
 .day-block {
@@ -275,11 +352,21 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   overflow: hidden;
   border: 1px solid var(--ln);
   cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.img-thumb:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 15%, transparent);
+  z-index: 1;
 }
 .img-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform .3s;
+}
+.img-thumb:hover img {
+  transform: scale(1.1);
 }
 .img-thumb .del-img {
   position: absolute;
@@ -296,6 +383,17 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   display: flex;
   align-items: center;
   justify-content: center;
+  opacity: 0;
+  transition: opacity .2s, transform .2s;
+  transform: scale(0.8);
+}
+.img-thumb:hover .del-img {
+  opacity: 1;
+  transform: scale(1);
+}
+.img-thumb .del-img:hover {
+  background: rgba(192, 57, 43, 0.9);
+  transform: scale(1.1);
 }
 
 /* ── Banner warnings ─────────────────────────────────────────────────────── */
@@ -312,11 +410,31 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   margin: 10px 0;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: transform .2s, box-shadow .2s, background .2s;
+  position: relative;
+  overflow: hidden;
 }
-.banner:hover { filter: brightness(.97); }
+.banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.2) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.banner:active::before {
+  opacity: 1;
+}
+.banner:hover { 
+  transform: translateX(2px);
+  box-shadow: -3px 0 8px color-mix(in srgb, var(--am) 20%, transparent);
+}
 .banner.info {
   background: var(--acs);
   color: var(--ac);
+}
+.banner.info:hover {
+  box-shadow: -3px 0 8px color-mix(in srgb, var(--ac) 20%, transparent);
 }
 
 /* ── Saved indicator ─────────────────────────────────────────────────────── */
@@ -376,6 +494,7 @@ nav {
   gap: 4px;
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
   z-index: 100;
+  backdrop-filter: blur(10px);
 }
 nav button {
   flex: 1;
@@ -392,11 +511,33 @@ nav button {
   justify-content: center;
   gap: 3px;
   cursor: pointer;
-  transition: background .12s, color .12s;
+  transition: background .12s, color .12s, transform .1s;
   -webkit-tap-highlight-color: transparent;
+  position: relative;
+  overflow: hidden;
 }
-nav button.on { background: var(--acs); color: var(--ac); }
-nav button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, var(--acs) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+nav button:active::after {
+  opacity: 0.5;
+}
+nav button:active {
+  transform: scale(0.95);
+}
+nav button.on { 
+  background: var(--acs); 
+  color: var(--ac);
+}
+nav button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+nav button:hover svg {
+  transform: translateY(-2px);
+}
 
 /* ── Footer ──────────────────────────────────────────────────────────────── */
 footer {
@@ -404,20 +545,30 @@ footer {
   left: 0;
   right: 0;
   bottom: calc(70px + env(safe-area-inset-bottom, 0px));
-  background: var(--sf);
-  border-top: 1px solid var(--ln);
-  padding: 10px 18px;
+  background: transparent;
+  padding: 12px 18px;
   font-size: 11px;
   color: var(--mut);
   text-align: center;
   z-index: 99;
+  opacity: 0.6;
+  transition: opacity .3s;
 }
-footer a {
-  color: var(--ac);
-  text-decoration: none;
+footer:hover {
+  opacity: 1;
 }
-footer a:hover {
-  text-decoration: underline;
+footer .tech-stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+footer .dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--mut);
+  opacity: 0.5;
 }
 
 /* ── Toast ───────────────────────────────────────────────────────────────── */
@@ -460,6 +611,7 @@ footer a:hover {
   border-top-color: var(--ac);
   border-radius: 50%;
   animation: spin .7s linear infinite;
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--ac) 20%, transparent));
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -474,11 +626,27 @@ footer a:hover {
   color: #fff;
   font-size: 13px;
   font-weight: 600;
-  padding: 5px 14px;
+  padding: 6px 16px;
   border-radius: 20px;
   z-index: 150;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  animation: slideDown .3s ease-out;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-#offline-badge.on { display: block; }
+#offline-badge.on { display: flex; }
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
 
 /* ── Divider ─────────────────────────────────────────────────────────────── */
 .divider { border: none; border-top: 1px solid var(--ln); margin: 20px 0; }
@@ -510,6 +678,11 @@ footer a:hover {
   justify-content: space-between;
   gap: 10px;
   font-size: 14px;
+  transition: transform .2s, box-shadow .2s;
+}
+.dept-item:hover {
+  transform: translateX(2px);
+  box-shadow: -3px 0 8px color-mix(in srgb, var(--ac) 10%, transparent);
 }
 .dept-item .dept-info {
   flex: 1;
@@ -526,6 +699,31 @@ footer a:hover {
 }
 .fade-up { animation: fadeUp .18s ease-out; }
 
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+/* Page transition */
+#app {
+  opacity: 1;
+  transition: opacity .15s ease-in;
+}
+#app.transitioning {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
@@ -541,7 +739,18 @@ footer a:hover {
   <p class="mut sm">Loading your journal…</p>
 </div>
 
-<div id="offline-badge">📡 Offline – changes will sync when back online</div>
+<div id="offline-badge">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <line x1="1" y1="1" x2="23" y2="23"/>
+    <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
+    <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/>
+    <path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>
+    <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>
+    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+    <line x1="12" y1="20" x2="12.01" y2="20"/>
+  </svg>
+  Offline – changes will sync when back online
+</div>
 
 <main id="app"></main>
 
@@ -565,8 +774,14 @@ footer a:hover {
 </nav>
 
 <footer id="footer">
-  <div>Crafted with 💚 by <strong>Vince Angelo Nailon</strong></div>
-  <div style="margin-top:3px">Node.js • Express • MongoDB • Passion for learning</div>
+  <div>Vibe-coded by Vince Angelo Nailon</div>
+  <div class="tech-stack">
+    <span>Node.js</span>
+    <span class="dot"></span>
+    <span>Express</span>
+    <span class="dot"></span>
+    <span>MongoDB</span>
+  </div>
 </footer>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -819,23 +1034,29 @@ function schedRender() {
 function render() {
   if (!S.ready) return;
   const app = $("app");
-  const html =
-    S.tab === "today"   ? renderToday()  :
-    S.tab === "weeks"   ? (S.weekView != null ? renderWeek(S.weekView) : renderWeeks()) :
-    S.tab === "journal" ? renderJournal() :
-    renderMe();
+  
+  // Add transition class
+  app.classList.add("transitioning");
+  
+  setTimeout(() => {
+    const html =
+      S.tab === "today"   ? renderToday()  :
+      S.tab === "weeks"   ? (S.weekView != null ? renderWeek(S.weekView) : renderWeeks()) :
+      S.tab === "journal" ? renderJournal() :
+      renderMe();
 
-  app.innerHTML = html;
-  app.classList.remove("fade-up");
-  void app.offsetWidth;
-  app.classList.add("fade-up");
+    app.innerHTML = html;
+    app.classList.remove("transitioning", "fade-up");
+    void app.offsetWidth;
+    app.classList.add("fade-up");
 
-  document.querySelectorAll("nav button").forEach(b =>
-    b.classList.toggle("on", b.dataset.tab === S.tab)
-  );
+    document.querySelectorAll("nav button").forEach(b =>
+      b.classList.toggle("on", b.dataset.tab === S.tab)
+    );
 
-  if (S.tab === "today") updateGauge();
-  applyTheme();
+    if (S.tab === "today") updateGauge();
+    applyTheme();
+  }, 50);
 }
 
 // ── TODAY ────────────────────────────────────────────────────────────────────
@@ -867,7 +1088,12 @@ function renderToday() {
     <h1>${WD[dt.getDay()]}</h1>
     <p class="mut sm">${lbl(d)}${S.cfg.startDate && wn > 0 ? ` &middot; Week ${wn}` : ""}${dept ? ` &middot; ${dept}` : ""}</p>
   </div>
-  <span class="save-indicator" id="save-ind">✓ Saved</span>
+  <span class="save-indicator" id="save-ind">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="flex:none">
+      <path d="M10 3L4.5 8.5L2 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Saved
+  </span>
 </div>
 
 <div class="hero">
@@ -883,7 +1109,7 @@ function renderToday() {
   </div>
 </div>
 
-${!S.cfg.startDate ? `<button class="banner" data-action="go-me">⚠️ Set your start date in Me first.</button>` : ""}
+${!S.cfg.startDate ? `<button class="banner" data-action="go-me"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:6px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Set your start date in Me first.</button>` : ""}
 ${missed.length ? `<button class="banner" data-action="go-missed" data-d="${esc(missed[0])}">${missed.length} workday${missed.length>1?"s":""} without notes — tap to open ${lbl(missed[0])}.</button>` : ""}
 
 <label for="f-date">Date</label>
@@ -911,7 +1137,15 @@ ${e.isAbsent ? `
 
 <div class="top-row">
   <label for="f-did" style="margin:16px 0 6px">What I did</label>
-  <button class="btn ghost sm" id="mic-btn" data-action="mic" aria-label="Voice input" title="Voice input" style="margin-top:14px">🎙 Voice</button>
+  <button class="btn ghost sm" id="mic-btn" data-action="mic" aria-label="Voice input" title="Voice input" style="margin-top:14px">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+      <line x1="12" y1="19" x2="12" y2="23"/>
+      <line x1="8" y1="23" x2="16" y2="23"/>
+    </svg>
+    Voice
+  </button>
 </div>
 <textarea id="f-did" placeholder="Tasks you worked on today…">${esc(e.did||"")}</textarea>
 
@@ -942,7 +1176,7 @@ function updateGauge() {
     const left = targetHours() - t;
     const e = eta();
     if (left <= 0) {
-      etaEl.textContent = "🎉 Target reached!";
+      etaEl.textContent = "Target reached!";
     } else {
       etaEl.textContent = numFmt(left) + " hrs left" + (e ? " · finish ~" + lbl(e) : "");
     }
@@ -1036,7 +1270,7 @@ ${daysHtml}
 
 <h3>Weekly report</h3>
 <button class="btn full" id="gen-btn" data-action="gen" data-n="${n}" style="margin:10px 0">
-  ${w.summary ? "✏️ Regenerate report" : "✨ Generate weekly report"}
+  ${w.summary ? "Regenerate report" : "Generate weekly report"}
 </button>
 
 <label for="w-sum">Summary of activities</label>
@@ -1054,7 +1288,12 @@ ${imagesHtml}
   Mark this week as final
 </label>
 
-<span class="save-indicator" id="save-ind">✓ Saved</span>
+<span class="save-indicator" id="save-ind">
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="flex:none">
+    <path d="M10 3L4.5 8.5L2 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  Saved
+</span>
 `.trim();
 }
 
@@ -1082,7 +1321,7 @@ function renderJournal() {
 
   const checksHtml = checks.map(c => `
 <li>
-  <span class="check-icon">${c.done ? "✅" : "⬜"}</span>
+  <span class="check-icon">${c.done ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>'}</span>
   <span>${c.label}</span>
 </li>`).join("");
 
@@ -1096,7 +1335,7 @@ function renderJournal() {
 <td style="padding:8px 10px;border-bottom:1px solid var(--ln)">Week ${i}</td>
 <td style="padding:8px 10px;border-bottom:1px solid var(--ln)">${numFmt(weekHours(i))} hrs</td>
 <td style="padding:8px 10px;border-bottom:1px solid var(--ln)">${ents.length} days</td>
-<td style="padding:8px 10px;border-bottom:1px solid var(--ln)">${w.isFinal ? "✅ Final" : w.summary ? "📝 Drafted" : "⬜ Empty"}</td>
+<td style="padding:8px 10px;border-bottom:1px solid var(--ln)">${w.isFinal ? "Final" : w.summary ? "Drafted" : "Empty"}</td>
 </tr>`;
     }
     return `<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr>
@@ -1132,11 +1371,11 @@ ${wkTableRows}
 <h3>Generate full journal sections</h3>
 <p class="mut sm">These sections go into the front and back matter of your CTU journal. Only available once you have enough weekly notes.</p>
 
-<button class="btn full" data-action="gen-section" data-sec="acknowledgment" style="margin:6px 0" ${totalE < 5 ? "disabled title='Add more daily notes first'" : ""}>✨ Generate Acknowledgment</button>
-<button class="btn full" data-action="gen-section" data-sec="introduction"   style="margin:6px 0" ${totalE < 5 ? "disabled title='Add more daily notes first'" : ""}>✨ Generate Introduction</button>
-<button class="btn full" data-action="gen-section" data-sec="conclusion"      style="margin:6px 0" ${totalE < 10 ? "disabled title='Add more daily notes first'" : ""}>✨ Generate Conclusion</button>
-<button class="btn full" data-action="gen-section" data-sec="learned"         style="margin:6px 0" ${totalE < 10 ? "disabled title='Add more daily notes first'" : ""}>✨ Generate Things Learned</button>
-<button class="btn full" data-action="gen-section" data-sec="recommendations" style="margin:6px 0" ${totalE < 10 ? "disabled title='Add more daily notes first'" : ""}>✨ Generate Recommendations</button>
+<button class="btn full" data-action="gen-section" data-sec="acknowledgment" style="margin:6px 0" ${totalE < 5 ? "disabled title='Add more daily notes first'" : ""}>Generate Acknowledgment</button>
+<button class="btn full" data-action="gen-section" data-sec="introduction"   style="margin:6px 0" ${totalE < 5 ? "disabled title='Add more daily notes first'" : ""}>Generate Introduction</button>
+<button class="btn full" data-action="gen-section" data-sec="conclusion"      style="margin:6px 0" ${totalE < 10 ? "disabled title='Add more daily notes first'" : ""}>Generate Conclusion</button>
+<button class="btn full" data-action="gen-section" data-sec="learned"         style="margin:6px 0" ${totalE < 10 ? "disabled title='Add more daily notes first'" : ""}>Generate Things Learned</button>
+<button class="btn full" data-action="gen-section" data-sec="recommendations" style="margin:6px 0" ${totalE < 10 ? "disabled title='Add more daily notes first'" : ""}>Generate Recommendations</button>
 
 <div id="section-output" style="margin-top:16px"></div>
 
@@ -1144,7 +1383,14 @@ ${wkTableRows}
 
 <h3>Export &amp; backup</h3>
 <p class="mut sm">Download all your data as a JSON file — restore it anytime if you switch devices.</p>
-<button class="btn ghost full" data-action="export-json" style="margin-top:8px">⬇ Export backup (.json)</button>
+<button class="btn ghost full" data-action="export-json" style="margin-top:8px">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <polyline points="7 10 12 15 17 10"/>
+    <line x1="12" y1="15" x2="12" y2="3"/>
+  </svg>
+  Export backup (.json)
+</button>
 <label for="import-file" style="margin-top:12px">Import backup (.json)</label>
 <input type="file" id="import-file" accept=".json" style="margin-top:4px">
 `.trim();
@@ -1185,7 +1431,14 @@ ${userCard}
 
 <h3>Schedule</h3>
 ${field("startDate","OJT start date","date","")}
-<p class="banner info" style="font-size:13px;margin-top:6px">💡 You can edit past entries from August 3, 2026 onwards</p>
+<p class="banner info" style="font-size:13px;margin-top:6px">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:6px">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="16" x2="12" y2="12"/>
+    <line x1="12" y1="8" x2="12.01" y2="8"/>
+  </svg>
+  You can edit past entries from August 3, 2026 onwards
+</p>
 
 <label>Work days</label>
 <div class="chips">
@@ -1250,7 +1503,12 @@ ${field("coordinator","OJT coordinator")}
   <option value="dark"  ${c.theme==="dark" ?"selected":""}>Always dark</option>
 </select>
 
-<span class="save-indicator" id="save-ind" style="display:block;margin-top:12px">✓ Saved</span>
+<span class="save-indicator" id="save-ind" style="display:block;margin-top:12px">
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="flex:none">
+    <path d="M10 3L4.5 8.5L2 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  Saved
+</span>
 `.trim();
 }
 
@@ -1352,7 +1610,7 @@ async function generateWeekReport(n) {
     insights: ents.map(s => S.entries[s].learned).filter(Boolean).join(" "),
   };
 
-  if (btn) { btn.disabled = true; btn.textContent = "✍️ Writing…"; }
+  if (btn) { btn.disabled = true; btn.textContent = "Writing…"; }
 
   try {
     S.weeks[n] = Object.assign({}, S.weeks[n], {
@@ -1367,7 +1625,7 @@ async function generateWeekReport(n) {
   } catch (err) {
     toast("Couldn't write the report. Try again.");
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = "✏️ Regenerate report"; }
+    if (btn) { btn.disabled = false; btn.textContent = "Regenerate report"; }
   }
 }
 
@@ -1377,7 +1635,7 @@ async function generateSection(sec) {
 
   const out = $("section-output");
   if (out) {
-    out.innerHTML = `<div class="card"><p class="mut">✍️ Generating ${sec}…</p></div>`;
+    out.innerHTML = `<div class="card"><p class="mut">Generating ${sec}…</p></div>`;
   }
 
   const summary = allEntries

@@ -66,7 +66,9 @@ app.use(session({
 app.use(passport.initialize());
 app.use(passport.session());
 app.use(express.json({ limit: "2mb" }));
-app.use(express.static(path.join(__dirname, "../public")));
+
+// Serve static files but NOT index.html via static middleware
+app.use(express.static(path.join(__dirname, "../public"), { index: false }));
 
 // ── Rate limiting ─────────────────────────────────────────────────────────────
 app.use("/api",  rateLimit({ windowMs: 15*60*1000, max: 500, standardHeaders: true, legacyHeaders: false }));
@@ -79,8 +81,22 @@ app.get("/health", (_req, res) => res.json({ status: "ok", ts: Date.now() }));
 app.use("/auth", authRoutes);
 app.use("/api",  apiRoutes);
 
-// ── SPA fallback — always serve index.html ────────────────────────────────────
-app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "../public/index.html")));
+// ── Root — redirect to login if not authenticated ────────────────────────────
+app.get("/", (req, res) => {
+  if (req.isAuthenticated()) {
+    return res.sendFile(path.join(__dirname, "../public/index.html"));
+  }
+  res.redirect("/login.html");
+});
+
+// ── SPA fallback ──────────────────────────────────────────────────────────────
+app.get("*", (req, res) => {
+  // Protect index.html — only authenticated users
+  if (req.path === "/index.html" && !req.isAuthenticated()) {
+    return res.redirect("/login.html");
+  }
+  res.sendFile(path.join(__dirname, "../public/index.html"));
+});
 
 // ── Error handler ─────────────────────────────────────────────────────────────
 app.use((err, _req, res, _next) => {

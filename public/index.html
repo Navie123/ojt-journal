@@ -1458,13 +1458,27 @@ window.addEventListener("offline", () => {
 (async () => {
   // Auth check first
   try {
-    const authRes = await fetch("/auth/me");
-    if (!authRes.ok) { window.location.href = "/login.html"; return; }
-    const { user } = await authRes.json();
-    S.uid = user.id;
-    S.user = user;
-  } catch { window.location.href = "/login.html"; return; }
+    const authRes = await fetch("/auth/me", { credentials: "include" });
+    if (!authRes.ok) {
+      document.querySelector("#loader p").textContent = "Redirecting to sign in…";
+      window.location.href = "/login.html";
+      return;
+    }
+    const data = await authRes.json();
+    if (!data.user) {
+      window.location.href = "/login.html";
+      return;
+    }
+    S.uid = data.user.id;
+    S.user = data.user;
+  } catch (e) {
+    console.error("Auth check failed:", e);
+    document.querySelector("#loader p").textContent = "Redirecting to sign in…";
+    window.location.href = "/login.html";
+    return;
+  }
 
+  // If we get here, user is authenticated
   loadPendingQueue();
   setupVoice();
 
@@ -1498,4 +1512,5 @@ window.addEventListener("offline", () => {
 </script>
 </body>
 </html>
+
 

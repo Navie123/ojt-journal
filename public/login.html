@@ -234,7 +234,7 @@ document.getElementById("login-form").addEventListener("submit", async e => {
   setLoading(btn, true, "Sign in");
   try {
     const r = await fetch("/auth/login", {
-      method: "POST", headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
       body: JSON.stringify({ email, password }),
     });
     const d = await r.json();
@@ -372,3 +372,4 @@ document.getElementById("reset-form").addEventListener("submit", async e => {
 </script>
 </body>
 </html>
+

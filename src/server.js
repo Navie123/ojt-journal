@@ -17,8 +17,9 @@ const app    = express();
 const PORT   = process.env.PORT || 3000;
 const isProd = process.env.NODE_ENV === "production";
 const MONGO  = process.env.MONGODB_URI;
+const APP_URL = process.env.APP_URL || "http://localhost:3000";
 
-// ── Security ──────────────────────────────────────────────────────────────────
+// ── Security headers ──────────────────────────────────────────────────────────
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -31,12 +32,19 @@ app.use(helmet({
       frameSrc:   ["'self'", "https://accounts.google.com"],
     },
   },
+  crossOriginEmbedderPolicy: false,
 }));
 app.use(compression());
-app.use(cors({ origin: true, credentials: true }));
+
+// ── CORS — allow credentials from same origin ─────────────────────────────────
+app.use(cors({
+  origin: isProd ? APP_URL : true,
+  credentials: true,
+}));
+
 app.set("trust proxy", 1);
 
-// ── Session (connect-mongo creates its own connection lazily) ─────────────────
+// ── Session ───────────────────────────────────────────────────────────────────
 app.use(session({
   secret: process.env.SESSION_SECRET || "ojt-dev-secret",
   resave: false,
@@ -44,8 +52,6 @@ app.use(session({
   store: new MongoStore({
     mongoUrl: MONGO,
     ttl: 7 * 24 * 60 * 60,
-    autoRemove: "interval",
-    autoRemoveInterval: 10,
     touchAfter: 24 * 3600,
   }),
   cookie: {
@@ -54,6 +60,7 @@ app.use(session({
     sameSite: isProd ? "none" : "lax",
     httpOnly: true,
   },
+  name: "ojt.sid",
 }));
 
 app.use(passport.initialize());
@@ -72,7 +79,7 @@ app.get("/health", (_req, res) => res.json({ status: "ok", ts: Date.now() }));
 app.use("/auth", authRoutes);
 app.use("/api",  apiRoutes);
 
-// ── SPA fallback ──────────────────────────────────────────────────────────────
+// ── SPA fallback — always serve index.html ────────────────────────────────────
 app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "../public/index.html")));
 
 // ── Error handler ─────────────────────────────────────────────────────────────
@@ -81,14 +88,13 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).json({ error: err.message || "Internal server error" });
 });
 
-// ── Start: connect DB first, then listen ──────────────────────────────────────
+// ── Start ─────────────────────────────────────────────────────────────────────
 (async () => {
   try {
     await connectDB();
-    app.listen(PORT, () => console.log(`🚀 OJT Journal running on port ${PORT}`));
+    app.listen(PORT, () => console.log(`🚀 OJT Journal on port ${PORT} [${isProd ? "prod" : "dev"}]`));
   } catch (err) {
-    console.error("Failed to start:", err.message);
+    console.error("Startup failed:", err.message);
     process.exit(1);
   }
 })();
-

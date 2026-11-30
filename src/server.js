@@ -1,23 +1,24 @@
 ﻿require("dotenv").config();
-const express    = require("express");
-const helmet     = require("helmet");
+const express     = require("express");
+const helmet      = require("helmet");
 const compression = require("compression");
-const cors       = require("cors");
-const rateLimit  = require("express-rate-limit");
-const session    = require("express-session");
-const MongoStore = require("connect-mongo");
-const passport   = require("passport");
-const path       = require("path");
+const cors        = require("cors");
+const rateLimit   = require("express-rate-limit");
+const session     = require("express-session");
+const MongoStore  = require("connect-mongo");
+const passport    = require("passport");
+const path        = require("path");
 const { connectDB } = require("./db");
 require("./auth/passport");
-const authRoutes = require("./auth/routes");
-const apiRoutes  = require("./routes");
+const authRoutes  = require("./auth/routes");
+const apiRoutes   = require("./routes");
 
-const app  = express();
-const PORT = process.env.PORT || 3000;
+const app    = express();
+const PORT   = process.env.PORT || 3000;
 const isProd = process.env.NODE_ENV === "production";
+const MONGO  = process.env.MONGODB_URI;
 
-// ── Security headers ──────────────────────────────────────────────────────────
+// ── Security ──────────────────────────────────────────────────────────────────
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -35,12 +36,18 @@ app.use(compression());
 app.use(cors({ origin: true, credentials: true }));
 app.set("trust proxy", 1);
 
-// ── Session ───────────────────────────────────────────────────────────────────
+// ── Session (connect-mongo creates its own connection lazily) ─────────────────
 app.use(session({
-  secret: process.env.SESSION_SECRET || "ojt-dev-secret-change-in-prod",
+  secret: process.env.SESSION_SECRET || "ojt-dev-secret",
   resave: false,
   saveUninitialized: false,
-  store: MongoStore.create({ mongoUrl: process.env.MONGODB_URI, ttl: 7 * 24 * 60 * 60 }),
+  store: MongoStore.create({
+    mongoUrl: MONGO,
+    ttl: 7 * 24 * 60 * 60,
+    autoRemove: "interval",
+    autoRemoveInterval: 10,
+    touchAfter: 24 * 3600,
+  }),
   cookie: {
     maxAge:   7 * 24 * 60 * 60 * 1000,
     secure:   isProd,
@@ -58,7 +65,7 @@ app.use(express.static(path.join(__dirname, "../public")));
 app.use("/api",  rateLimit({ windowMs: 15*60*1000, max: 500, standardHeaders: true, legacyHeaders: false }));
 app.use("/auth", rateLimit({ windowMs: 15*60*1000, max: 100, standardHeaders: true, legacyHeaders: false }));
 
-// ── Health ────────────────────────────────────────────────────────────────────
+// ── Health check ──────────────────────────────────────────────────────────────
 app.get("/health", (_req, res) => res.json({ status: "ok", ts: Date.now() }));
 
 // ── Routes ────────────────────────────────────────────────────────────────────
@@ -74,8 +81,13 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).json({ error: err.message || "Internal server error" });
 });
 
-// ── Start ─────────────────────────────────────────────────────────────────────
+// ── Start: connect DB first, then listen ──────────────────────────────────────
 (async () => {
-  await connectDB();
-  app.listen(PORT, () => console.log(`🚀 Server on port ${PORT}`));
+  try {
+    await connectDB();
+    app.listen(PORT, () => console.log(`🚀 OJT Journal running on port ${PORT}`));
+  } catch (err) {
+    console.error("Failed to start:", err.message);
+    process.exit(1);
+  }
 })();

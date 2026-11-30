@@ -1,54 +1,109 @@
-﻿const express = require("express");
-const router = express.Router();
-const bcrypt = require("bcryptjs");
-const crypto = require("crypto");
+﻿const express  = require("express");
+const router   = express.Router();
+const bcrypt   = require("bcryptjs");
+const crypto   = require("crypto");
 const passport = require("passport");
-const { User } = require("../models");
+const { User }  = require("../models");
 const { sendVerificationEmail, sendPasswordResetEmail } = require("./mailer");
 const { requireAuth } = require("./middleware");
 
 const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
+// Generate a 6-digit numeric OTP
+function genOTP() {
+  return String(Math.floor(100000 + crypto.randomInt(900000)));
+}
+
 // ── Register ──────────────────────────────────────────────────────────────────
 router.post("/register", wrap(async (req, res) => {
   const { name, email, password } = req.body;
-  if (!email || !password) return res.status(400).json({ error: "Email and password are required." });
-  if (password.length < 8) return res.status(400).json({ error: "Password must be at least 8 characters." });
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) return res.status(400).json({ error: "Invalid email address." });
+  if (!email || !password)
+    return res.status(400).json({ error: "Email and password are required." });
+  if (password.length < 8)
+    return res.status(400).json({ error: "Password must be at least 8 characters." });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return res.status(400).json({ error: "Invalid email address." });
 
   const existing = await User.findOne({ email: email.toLowerCase().trim() });
-  if (existing) return res.status(409).json({ error: "An account with that email already exists." });
+  if (existing && existing.isVerified)
+    return res.status(409).json({ error: "An account with that email already exists." });
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const verifyToken = crypto.randomBytes(32).toString("hex");
-  const verifyExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  const verifyToken   = genOTP();
+  const verifyExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
-  await User.create({
-    email: email.toLowerCase().trim(),
-    name: (name || "").trim(),
-    passwordHash,
-    provider: "local",
-    isVerified: false,
-    verifyToken,
-    verifyExpires,
-  });
+  if (existing) {
+    // Resend to unverified account
+    existing.passwordHash  = passwordHash;
+    existing.name          = (name || "").trim();
+    existing.verifyToken   = verifyToken;
+    existing.verifyExpires = verifyExpires;
+    await existing.save();
+  } else {
+    await User.create({
+      email: email.toLowerCase().trim(),
+      name:  (name || "").trim(),
+      passwordHash,
+      provider:      "local",
+      isVerified:    false,
+      verifyToken,
+      verifyExpires,
+    });
+  }
 
-  try { await sendVerificationEmail(email, verifyToken); } catch (e) { console.error("Email send failed:", e.message); }
-  res.json({ ok: true, message: "Check your email to verify your account." });
+  try {
+    await sendVerificationEmail(email, verifyToken);
+  } catch (e) {
+    console.error("Email send failed:", e.message);
+  }
+
+  res.json({ ok: true, message: "A 6-digit verification code was sent to your email." });
 }));
 
-// ── Verify email ──────────────────────────────────────────────────────────────
-router.get("/verify-email", wrap(async (req, res) => {
-  const { token } = req.query;
-  if (!token) return res.redirect("/login.html?error=invalid-token");
-  const user = await User.findOne({ verifyToken: token, verifyExpires: { $gt: new Date() } });
-  if (!user) return res.redirect("/login.html?error=expired-token");
-  user.isVerified = true;
-  user.verifyToken = undefined;
+// ── Verify OTP ────────────────────────────────────────────────────────────────
+router.post("/verify-otp", wrap(async (req, res) => {
+  const { email, code } = req.body;
+  if (!email || !code)
+    return res.status(400).json({ error: "Email and code are required." });
+
+  const user = await User.findOne({
+    email:         email.toLowerCase().trim(),
+    verifyToken:   code.trim(),
+    verifyExpires: { $gt: new Date() },
+  });
+
+  if (!user)
+    return res.status(400).json({ error: "Invalid or expired code. Check your email and try again." });
+
+  user.isVerified    = true;
+  user.verifyToken   = undefined;
   user.verifyExpires = undefined;
   await user.save();
-  res.redirect("/login.html?verified=1");
+
+  // Auto-login after verification
+  await new Promise((resolve, reject) =>
+    req.logIn(user, err => err ? reject(err) : resolve())
+  );
+
+  res.json({ ok: true, message: "Email verified! Signing you in…" });
+}));
+
+// ── Resend OTP ────────────────────────────────────────────────────────────────
+router.post("/resend-otp", wrap(async (req, res) => {
+  const { email } = req.body;
+  if (!email) return res.status(400).json({ error: "Email is required." });
+
+  const user = await User.findOne({ email: email.toLowerCase().trim(), isVerified: false });
+  if (!user) return res.json({ ok: true }); // Don't reveal if user exists
+
+  const verifyToken   = genOTP();
+  const verifyExpires = new Date(Date.now() + 15 * 60 * 1000);
+  user.verifyToken    = verifyToken;
+  user.verifyExpires  = verifyExpires;
+  await user.save();
+
+  try { await sendVerificationEmail(email, verifyToken); } catch (e) { console.error(e.message); }
+  res.json({ ok: true, message: "New code sent!" });
 }));
 
 // ── Login ─────────────────────────────────────────────────────────────────────
@@ -56,7 +111,7 @@ router.post("/login", (req, res, next) => {
   passport.authenticate("local", (err, user, info) => {
     if (err) return next(err);
     if (!user) return res.status(401).json({ error: info?.message || "Invalid email or password." });
-    req.logIn(user, (err2) => {
+    req.logIn(user, err2 => {
       if (err2) return next(err2);
       res.json({ ok: true, user: { id: user._id, email: user.email, name: user.name, avatar: user.avatar } });
     });
@@ -89,28 +144,39 @@ router.get("/github/callback",
 router.post("/forgot-password", wrap(async (req, res) => {
   const { email } = req.body;
   if (!email) return res.status(400).json({ error: "Email is required." });
+
   const user = await User.findOne({ email: email.toLowerCase().trim() });
   if (user) {
-    const resetToken = crypto.randomBytes(32).toString("hex");
-    user.resetToken = resetToken;
-    user.resetExpires = new Date(Date.now() + 60 * 60 * 1000);
+    const code    = genOTP();
+    const expires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+    user.resetToken   = code;
+    user.resetExpires = expires;
     await user.save();
-    try { await sendPasswordResetEmail(email, resetToken); } catch (e) { console.error("Reset email failed:", e.message); }
+    try { await sendPasswordResetEmail(email, code); } catch (e) { console.error(e.message); }
   }
-  res.json({ ok: true, message: "If that email exists, a reset link was sent." });
+  res.json({ ok: true, message: "If that email exists, a reset code was sent." });
 }));
 
 // ── Reset password ────────────────────────────────────────────────────────────
 router.post("/reset-password", wrap(async (req, res) => {
-  const { token, password } = req.body;
-  if (!token || !password) return res.status(400).json({ error: "Token and password are required." });
-  if (password.length < 8) return res.status(400).json({ error: "Password must be at least 8 characters." });
-  const user = await User.findOne({ resetToken: token, resetExpires: { $gt: new Date() } });
-  if (!user) return res.status(400).json({ error: "Reset link is invalid or expired." });
+  const { email, code, password } = req.body;
+  if (!email || !code || !password)
+    return res.status(400).json({ error: "Email, code, and password are required." });
+  if (password.length < 8)
+    return res.status(400).json({ error: "Password must be at least 8 characters." });
+
+  const user = await User.findOne({
+    email:        email.toLowerCase().trim(),
+    resetToken:   code.trim(),
+    resetExpires: { $gt: new Date() },
+  });
+  if (!user)
+    return res.status(400).json({ error: "Invalid or expired reset code." });
+
   user.passwordHash = await bcrypt.hash(password, 12);
-  user.resetToken = undefined;
+  user.resetToken   = undefined;
   user.resetExpires = undefined;
-  user.isVerified = true;
+  user.isVerified   = true;
   await user.save();
   res.json({ ok: true });
 }));

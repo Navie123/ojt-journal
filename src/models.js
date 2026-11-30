@@ -9,7 +9,7 @@ const userSchema = new mongoose.Schema({
   provider:      { type: String, default: "local" },
   providerId:    { type: String },
   isVerified:    { type: Boolean, default: false },
-  verifyToken:   { type: String },
+  verifyToken:   { type: String }, // 6-digit OTP code
   verifyExpires: { type: Date },
   resetToken:    { type: String },
   resetExpires:  { type: Date },
@@ -66,3 +66,4 @@ const Week   = mongoose.model("Week",   weekSchema);
 const Config = mongoose.model("Config", configSchema);
 
 module.exports = { User, Entry, Week, Config };
+

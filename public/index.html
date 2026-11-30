@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -504,6 +504,7 @@ const S = {
   entries: {},   // keyed by "YYYY-MM-DD"
   weeks: {},     // keyed by week number
   tab: "today",
+  user: null,
   date: today(),
   weekView: null,  // week number when in week drill-down
   ready: false,
@@ -940,6 +941,12 @@ ${wkTableRows}
 function renderMe() {
   const c = S.cfg;
   const days = c.workDays || [1,2,3,4,5];
+  const u = S.user || {};
+  const userCard = `<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+    ${u.avatar ? `<img src="${esc(u.avatar)}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none" alt="avatar">` : `<div style="width:52px;height:52px;border-radius:50%;background:var(--acs);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none">👤</div>`}
+    <div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name||u.email||"")}</b><span class="mut sm" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.email||"")}</span></div>
+    <button class="btn ghost sm" data-action="logout" style="flex:none">Sign out</button>
+  </div>`;
   const field = (k,l,t,ph) =>
     `<label for="c-${k}">${l}</label><input id="c-${k}" data-ck="${k}" type="${t||"text"}" placeholder="${ph||""}" value="${esc(c[k]||"")}">`;
 
@@ -1365,6 +1372,10 @@ function handleAction(el) {
       }
       break;
     }
+    case "logout":
+      await fetch("/auth/logout", { method: "POST" });
+      window.location.href = "/login.html";
+      break;
     case "export-json": exportJSON(); break;
   }
 }
@@ -1445,7 +1456,15 @@ window.addEventListener("offline", () => {
 // BOOTSTRAP
 // ══════════════════════════════════════════════════════════════════════════════
 (async () => {
-  S.uid = getUID();
+  // Auth check first
+  try {
+    const authRes = await fetch("/auth/me");
+    if (!authRes.ok) { window.location.href = "/login.html"; return; }
+    const { user } = await authRes.json();
+    S.uid = user.id;
+    S.user = user;
+  } catch { window.location.href = "/login.html"; return; }
+
   loadPendingQueue();
   setupVoice();
 
@@ -1479,3 +1498,4 @@ window.addEventListener("offline", () => {
 </script>
 </body>
 </html>
+

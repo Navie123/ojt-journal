@@ -1,0 +1,228 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F6B5C">
+<title>OJT Journal – Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F2F5F3;--sf:#fff;--ink:#14211F;--mut:#5B6B67;--ln:#D6DFDB;--ac:#0F6B5C;--acs:#D9EFE8;--acm:#0A5247;--err:#C0392B;--err-bg:#FDECEA;--ok:#0F6B5C;--ok-bg:#D9EFE8;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1614;--sf:#16211E;--ink:#E7F0ED;--mut:#9BAEA9;--ln:#27362F;--ac:#4FD1B0;--acs:#1B3A33;--acm:#38B898;--err:#E57373;--err-bg:#3B1A1A;--ok:#4FD1B0;--ok-bg:#1B3A33;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100dvh;background:var(--bg);font:16px/1.55 Figtree,system-ui,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+.logo{text-align:center;margin-bottom:28px}
+.logo-icon{width:60px;height:60px;background:var(--ac);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:28px}
+.logo h1{font-family:"Bricolage Grotesque",sans-serif;font-size:26px;color:var(--ink)}
+.logo p{color:var(--mut);font-size:14px;margin-top:4px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:28px 24px;width:100%;max-width:420px;animation:fadeUp .2s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.oauth-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer;transition:background .12s,border-color .12s;-webkit-tap-highlight-color:transparent;text-decoration:none;padding:0 16px}
+.oauth-btn:hover{background:var(--bg);border-color:var(--ac)}
+.oauth-btn.github{background:#24292e;color:#fff;border-color:#24292e}
+.oauth-btn.github:hover{background:#2f363d}
+.oauth-btn img,.oauth-btn svg{width:20px;height:20px;flex:none}
+.divider{display:flex;align-items:center;gap:10px;margin:20px 0;color:var(--mut);font-size:13px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--ln)}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--sf);border:1.5px solid var(--ln);border-radius:10px;padding:13px 14px;min-height:50px;transition:border-color .15s;-webkit-appearance:none}
+input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 20%,transparent)}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:600 16px Figtree,sans-serif;cursor:pointer;transition:background .12s,transform .1s;-webkit-tap-highlight-color:transparent;margin-top:18px}
+.btn:hover{background:var(--acm)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.link-btn{background:none;border:none;color:var(--ac);font:600 14px Figtree,sans-serif;cursor:pointer;padding:0;text-decoration:underline;-webkit-tap-highlight-color:transparent}
+.switch-row{display:flex;justify-content:center;gap:6px;margin-top:20px;font-size:14px;color:var(--mut)}
+.alert{display:none;padding:12px 14px;border-radius:10px;font-size:14px;font-weight:500;margin-bottom:12px}
+.alert.err{display:block;background:var(--err-bg);color:var(--err)}
+.alert.ok{display:block;background:var(--ok-bg);color:var(--ok)}
+.view{display:none}
+.view.active{display:block}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="logo">
+  <div class="logo-icon">📓</div>
+  <h1>OJT Journal</h1>
+  <p>Your daily internship companion</p>
+</div>
+
+<div class="card">
+
+  <!-- ── LOGIN VIEW ─────────────────────────────────────── -->
+  <div class="view active" id="v-login">
+    <div class="alert" id="login-alert"></div>
+
+    <a href="/auth/google" class="oauth-btn">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Continue with Google
+    </a>
+
+    <a href="/auth/github" class="oauth-btn github" style="margin-top:10px">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+      Continue with GitHub
+    </a>
+
+    <div class="divider">or sign in with email</div>
+
+    <form id="login-form" novalidate>
+      <label for="l-email">Email</label>
+      <input id="l-email" type="email" placeholder="you@email.com" autocomplete="email" required>
+      <label for="l-pass">Password</label>
+      <input id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password" required>
+      <button type="submit" class="btn" id="login-btn">Sign in</button>
+    </form>
+
+    <div class="switch-row">
+      <button class="link-btn" onclick="show('v-forgot')">Forgot password?</button>
+      &middot;
+      <button class="link-btn" onclick="show('v-register')">Create account</button>
+    </div>
+  </div>
+
+  <!-- ── REGISTER VIEW ──────────────────────────────────── -->
+  <div class="view" id="v-register">
+    <div class="alert" id="reg-alert"></div>
+
+    <form id="reg-form" novalidate>
+      <label for="r-name">Full name</label>
+      <input id="r-name" type="text" placeholder="Vince Angelo" autocomplete="name">
+      <label for="r-email">Email</label>
+      <input id="r-email" type="email" placeholder="you@email.com" autocomplete="email" required>
+      <label for="r-pass">Password</label>
+      <input id="r-pass" type="password" placeholder="At least 8 characters" autocomplete="new-password" required>
+      <label for="r-pass2">Confirm password</label>
+      <input id="r-pass2" type="password" placeholder="Same password again" autocomplete="new-password" required>
+      <button type="submit" class="btn" id="reg-btn">Create account</button>
+    </form>
+
+    <div class="switch-row">
+      Already have an account?
+      <button class="link-btn" onclick="show('v-login')">Sign in</button>
+    </div>
+  </div>
+
+  <!-- ── FORGOT VIEW ────────────────────────────────────── -->
+  <div class="view" id="v-forgot">
+    <div class="alert" id="forgot-alert"></div>
+    <p style="font-size:14px;color:var(--mut);margin-bottom:14px">Enter your email and we'll send a reset link.</p>
+    <form id="forgot-form" novalidate>
+      <label for="f-email">Email</label>
+      <input id="f-email" type="email" placeholder="you@email.com" autocomplete="email" required>
+      <button type="submit" class="btn" id="forgot-btn">Send reset link</button>
+    </form>
+    <div class="switch-row">
+      <button class="link-btn" onclick="show('v-login')">Back to sign in</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+
+function show(id) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function setAlert(id, type, msg) {
+  const el = document.getElementById(id);
+  el.className = "alert " + type;
+  el.textContent = msg;
+}
+
+function setLoading(btn, loading) {
+  if (loading) {
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Please wait…';
+  } else {
+    btn.disabled = false;
+  }
+}
+
+// Show notices from URL params
+if (params.get("verified") === "1") {
+  setAlert("login-alert", "ok", "✅ Email verified! You can now sign in.");
+}
+if (params.get("error") === "oauth") {
+  setAlert("login-alert", "err", "OAuth sign-in failed. Please try again.");
+}
+if (params.get("error") === "expired-token") {
+  setAlert("login-alert", "err", "Verification link expired. Please register again.");
+}
+
+// ── Login ─────────────────────────────────────────────────────────────────────
+document.getElementById("login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = document.getElementById("login-btn");
+  const email = document.getElementById("l-email").value.trim();
+  const password = document.getElementById("l-pass").value;
+  if (!email || !password) return setAlert("login-alert","err","Please fill in all fields.");
+  setLoading(btn, true);
+  try {
+    const r = await fetch("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await r.json();
+    if (!r.ok) { setAlert("login-alert","err", data.error || "Sign in failed."); return; }
+    window.location.href = "/";
+  } catch { setAlert("login-alert","err","Network error. Try again."); }
+  finally { btn.disabled = false; btn.textContent = "Sign in"; }
+});
+
+// ── Register ──────────────────────────────────────────────────────────────────
+document.getElementById("reg-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = document.getElementById("reg-btn");
+  const name    = document.getElementById("r-name").value.trim();
+  const email   = document.getElementById("r-email").value.trim();
+  const pass    = document.getElementById("r-pass").value;
+  const pass2   = document.getElementById("r-pass2").value;
+  if (!email || !pass) return setAlert("reg-alert","err","Please fill in all required fields.");
+  if (pass !== pass2)  return setAlert("reg-alert","err","Passwords don't match.");
+  if (pass.length < 8) return setAlert("reg-alert","err","Password must be at least 8 characters.");
+  setLoading(btn, true);
+  try {
+    const r = await fetch("/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password: pass }),
+    });
+    const data = await r.json();
+    if (!r.ok) { setAlert("reg-alert","err", data.error || "Registration failed."); return; }
+    setAlert("reg-alert","ok","📧 Check your email to verify your account, then sign in.");
+    document.getElementById("reg-form").reset();
+  } catch { setAlert("reg-alert","err","Network error. Try again."); }
+  finally { btn.disabled = false; btn.textContent = "Create account"; }
+});
+
+// ── Forgot password ───────────────────────────────────────────────────────────
+document.getElementById("forgot-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = document.getElementById("forgot-btn");
+  const email = document.getElementById("f-email").value.trim();
+  if (!email) return setAlert("forgot-alert","err","Please enter your email.");
+  setLoading(btn, true);
+  try {
+    const r = await fetch("/auth/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    const data = await r.json();
+    setAlert("forgot-alert","ok", data.message || "Reset link sent if that email exists.");
+    document.getElementById("forgot-form").reset();
+  } catch { setAlert("forgot-alert","err","Network error. Try again."); }
+  finally { btn.disabled = false; btn.textContent = "Send reset link"; }
+});
+</script>
+</body>
+</html>

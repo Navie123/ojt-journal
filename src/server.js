@@ -5,7 +5,7 @@ const compression = require("compression");
 const cors        = require("cors");
 const rateLimit   = require("express-rate-limit");
 const session     = require("express-session");
-const MongoStore  = require("connect-mongo");
+const { MongoStore } = require("connect-mongo");
 const passport    = require("passport");
 const path        = require("path");
 const { connectDB } = require("./db");
@@ -41,7 +41,7 @@ app.use(session({
   secret: process.env.SESSION_SECRET || "ojt-dev-secret",
   resave: false,
   saveUninitialized: false,
-  store: MongoStore.create({
+  store: new MongoStore({
     mongoUrl: MONGO,
     ttl: 7 * 24 * 60 * 60,
     autoRemove: "interval",
@@ -91,3 +91,4 @@ app.use((err, _req, res, _next) => {
     process.exit(1);
   }
 })();
+

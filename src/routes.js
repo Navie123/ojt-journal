@@ -17,7 +17,7 @@ router.get("/config", wrap(async (req, res) => {
 
 router.put("/config", wrap(async (req, res) => {
   const allowed = ["startDate","workDays","hoursPerDay","breakMin","targetHours","holidays",
-    "name","course","company","address","department","supervisor","coordinator",
+    "name","course","company","address","department","departmentHistory","supervisor","coordinator",
     "voice","tone","language","theme"];
   const data = {};
   for (const k of allowed) if (req.body[k] !== undefined) data[k] = req.body[k];
@@ -43,7 +43,7 @@ router.get("/entries/:date", wrap(async (req, res) => {
 router.put("/entries/:date", wrap(async (req, res) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(req.params.date))
     return res.status(400).json({ error: "Invalid date format." });
-  const allowed = ["timeIn","timeOut","breakMin","did","learned","problems"];
+  const allowed = ["timeIn","timeOut","breakMin","did","learned","problems","isAbsent","absenceReason","images"];
   const data = { date: req.params.date };
   for (const k of allowed) if (req.body[k] !== undefined) data[k] = req.body[k];
   const entry = await Entry.findOneAndUpdate(
@@ -67,7 +67,7 @@ router.get("/weeks", wrap(async (req, res) => {
 router.put("/weeks/:n", wrap(async (req, res) => {
   const n = parseInt(req.params.n, 10);
   if (isNaN(n) || n < 1 || n > 999) return res.status(400).json({ error: "Invalid week number." });
-  const allowed = ["summary","insights","isFinal"];
+  const allowed = ["summary","insights","isFinal","images"];
   const data = { weekNum: n };
   for (const k of allowed) if (req.body[k] !== undefined) data[k] = req.body[k];
   const week = await Week.findOneAndUpdate(

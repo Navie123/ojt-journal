@@ -80,7 +80,7 @@ body {
 #app {
   max-width: 580px;
   margin: 0 auto;
-  padding: 24px 18px 120px;
+  padding: 24px 18px 160px;
   min-height: 100dvh;
 }
 
@@ -156,6 +156,10 @@ input[type="checkbox"] {
   min-height: 20px;
   accent-color: var(--ac);
   flex: none;
+}
+input[type="file"] {
+  padding: 10px;
+  font-size: 14px;
 }
 select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235B6B67' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
 
@@ -249,6 +253,50 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   padding: 14px 0;
 }
 .day-block p { white-space: pre-wrap; font-size: 15px; margin: 4px 0; }
+.day-block.absent {
+  opacity: 0.6;
+  background: var(--sf2);
+  padding: 14px;
+  border-radius: var(--rad-sm);
+  margin: 8px 0;
+}
+
+/* ── Image gallery ───────────────────────────────────────────────────────── */
+.img-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.img-thumb {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--rad-sm);
+  overflow: hidden;
+  border: 1px solid var(--ln);
+  cursor: pointer;
+}
+.img-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.img-thumb .del-img {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.7);
+  color: #fff;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* ── Banner warnings ─────────────────────────────────────────────────────── */
 .banner {
@@ -266,6 +314,10 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   -webkit-tap-highlight-color: transparent;
 }
 .banner:hover { filter: brightness(.97); }
+.banner.info {
+  background: var(--acs);
+  color: var(--ac);
+}
 
 /* ── Saved indicator ─────────────────────────────────────────────────────── */
 .save-indicator {
@@ -292,6 +344,7 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 }
 .pill.green { background: var(--acs); color: var(--ac); }
 .pill.amber { background: var(--ams); color: var(--am); }
+.pill.red { background: #ffe5e5; color: #c0392b; }
 
 /* ── Top row ─────────────────────────────────────────────────────────────── */
 .top-row {
@@ -303,10 +356,6 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 }
 
 /* ── Mic button ──────────────────────────────────────────────────────────── */
-#mic-btn {
-  position: relative;
-  overflow: hidden;
-}
 #mic-btn.recording {
   background: #e74c3c;
   animation: pulse 1s infinite;
@@ -349,11 +398,33 @@ nav button {
 nav button.on { background: var(--acs); color: var(--ac); }
 nav button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  background: var(--sf);
+  border-top: 1px solid var(--ln);
+  padding: 10px 18px;
+  font-size: 11px;
+  color: var(--mut);
+  text-align: center;
+  z-index: 99;
+}
+footer a {
+  color: var(--ac);
+  text-decoration: none;
+}
+footer a:hover {
+  text-decoration: underline;
+}
+
 /* ── Toast ───────────────────────────────────────────────────────────────── */
 #toast {
   position: fixed;
   left: 50%;
-  bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(140px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%) translateY(10px);
   background: var(--ink);
   color: var(--bg);
@@ -425,6 +496,29 @@ nav button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; st
 .checklist li:last-child { border-bottom: none; }
 .check-icon { font-size: 18px; flex: none; }
 
+/* ── Department history ──────────────────────────────────────────────────── */
+.dept-history {
+  margin: 10px 0;
+}
+.dept-item {
+  background: var(--sf2);
+  border-radius: var(--rad-sm);
+  padding: 10px 12px;
+  margin: 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+.dept-item .dept-info {
+  flex: 1;
+}
+.dept-item .dept-dates {
+  color: var(--mut);
+  font-size: 12px;
+}
+
 /* ── Animations ──────────────────────────────────────────────────────────── */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(8px); }
@@ -470,6 +564,11 @@ nav button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; st
   </button>
 </nav>
 
+<footer id="footer">
+  <div>Crafted with 💚 by <strong>Vince Angelo Nailon</strong></div>
+  <div style="margin-top:3px">Node.js • Express • MongoDB • Passion for learning</div>
+</footer>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -491,7 +590,7 @@ const fd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") +
 const today = () => fd(new Date());
 const lbl = s => { const d = pd(s); return MN[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); };
 const addDays = (s,n) => { const d = pd(s); d.setDate(d.getDate()+n); return fd(d); };
-const monOf = s => addDays(s, -((pd(s).getDay()+6)%7)); // Monday of that week
+const monOf = s => addDays(s, -((pd(s).getDay()+6)%7));
 const numFmt = n => (Math.round(n*10)/10).toLocaleString("en-US");
 const debounce = (fn, ms=600) => { let t; return (...a) => { clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; };
 
@@ -501,19 +600,19 @@ const debounce = (fn, ms=600) => { let t; return (...a) => { clearTimeout(t); t=
 const S = {
   uid: null,
   cfg: {},
-  entries: {},   // keyed by "YYYY-MM-DD"
-  weeks: {},     // keyed by week number
+  entries: {},
+  weeks: {},
   tab: "today",
   user: null,
   date: today(),
-  weekView: null,  // week number when in week drill-down
+  weekView: null,
   ready: false,
   online: navigator.onLine,
-  pendingSync: {},  // { key: { type, payload } } – offline queue
+  pendingSync: {},
 };
 
 // ══════════════════════════════════════════════════════════════════════════════
-// UID – stored in localStorage, stable per browser
+// UID
 // ══════════════════════════════════════════════════════════════════════════════
 function getUID() {
   let id = localStorage.getItem("ojt_uid");
@@ -625,14 +724,14 @@ const targetHours = () => S.cfg.targetHours || 1800;
 const weekHours = n => weekDays(n).reduce((a,s) => a+entryHours(S.entries[s]), 0);
 
 function missedDays() {
-  const start = S.cfg.startDate;
+  const start = S.cfg.startDate || "2026-08-03"; // Allow editing from Aug 3, 2026
   if (!start) return [];
   const t = today();
   const from = start < addDays(t,-30) ? addDays(t,-30) : start;
   const out = [];
   for (let d=from; d<t; d=addDays(d,1)) {
     const e = S.entries[d];
-    if (isWorkDay(d) && !(e && (e.did||entryHours(e)))) out.push(d);
+    if (isWorkDay(d) && !(e && (e.did||entryHours(e)||e.isAbsent))) out.push(d);
   }
   return out;
 }
@@ -654,7 +753,57 @@ function eta() {
 function weekEntries(n) {
   return weekDays(n).filter(s => {
     const e = S.entries[s];
-    return e && (e.did || e.learned || e.problems || entryHours(e));
+    return e && (e.did || e.learned || e.problems || entryHours(e) || e.isAbsent);
+  });
+}
+
+// Get current department based on date
+function getDepartmentForDate(date) {
+  if (!S.cfg.departmentHistory || S.cfg.departmentHistory.length === 0) {
+    return S.cfg.department || "";
+  }
+  const d = pd(date);
+  for (const dh of S.cfg.departmentHistory) {
+    const start = dh.startDate ? pd(dh.startDate) : new Date(0);
+    const end = dh.endDate ? pd(dh.endDate) : new Date(9999, 11, 31);
+    if (d >= start && d <= end) {
+      return dh.department;
+    }
+  }
+  return S.cfg.department || "";
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// IMAGE COMPRESSION
+// ══════════════════════════════════════════════════════════════════════════════
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let width = img.width;
+        let height = img.height;
+        const MAX = 800;
+        if (width > height && width > MAX) {
+          height = (height * MAX) / width;
+          width = MAX;
+        } else if (height > MAX) {
+          width = (width * MAX) / height;
+          height = MAX;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.7));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
   });
 }
 
@@ -697,12 +846,26 @@ function renderToday() {
   const missed = missedDays();
   const wn = weekNum(d);
   const brk = e.breakMin != null ? e.breakMin : (S.cfg.breakMin != null ? S.cfg.breakMin : 60);
+  const dept = getDepartmentForDate(d);
+
+  // Allow editing past dates from Aug 3, 2026
+  const minDate = "2026-08-03";
+  
+  const imagesHtml = (e.images && e.images.length) ? `
+<div class="img-gallery">
+  ${e.images.map((src, idx) => `
+    <div class="img-thumb">
+      <img src="${src}" alt="Day ${idx+1}">
+      <button class="del-img" data-action="del-img" data-idx="${idx}" aria-label="Delete image">×</button>
+    </div>
+  `).join("")}
+</div>` : "";
 
   return `
 <div class="top-row" style="margin-bottom:4px">
   <div>
     <h1>${WD[dt.getDay()]}</h1>
-    <p class="mut sm">${lbl(d)}${S.cfg.startDate && wn > 0 ? ` &middot; Week ${wn}` : ""}</p>
+    <p class="mut sm">${lbl(d)}${S.cfg.startDate && wn > 0 ? ` &middot; Week ${wn}` : ""}${dept ? ` &middot; ${dept}` : ""}</p>
   </div>
   <span class="save-indicator" id="save-ind">✓ Saved</span>
 </div>
@@ -724,8 +887,22 @@ ${!S.cfg.startDate ? `<button class="banner" data-action="go-me">⚠️ Set your
 ${missed.length ? `<button class="banner" data-action="go-missed" data-d="${esc(missed[0])}">${missed.length} workday${missed.length>1?"s":""} without notes — tap to open ${lbl(missed[0])}.</button>` : ""}
 
 <label for="f-date">Date</label>
-<input id="f-date" type="date" value="${esc(d)}" max="${today()}">
+<input id="f-date" type="date" value="${esc(d)}" max="${today()}" min="${minDate}">
 
+<label class="top-row" style="font-weight:500;cursor:pointer;margin:12px 0 6px">
+  <input type="checkbox" data-action="toggle-absent" ${e.isAbsent?"checked":""}>
+  Mark this day as absent / no work
+</label>
+
+${e.isAbsent ? `
+<label for="f-reason">Absence reason</label>
+<select id="f-reason">
+  <option value="sick" ${e.absenceReason==="sick"?"selected":""}>Sick leave</option>
+  <option value="holiday" ${e.absenceReason==="holiday"?"selected":""}>Holiday</option>
+  <option value="personal" ${e.absenceReason==="personal"?"selected":""}>Personal leave</option>
+  <option value="other" ${e.absenceReason==="other"?"selected":""}>Other</option>
+</select>
+` : `
 <div class="row-3">
   <div><label for="f-in">Time in</label><input id="f-in" type="time" value="${esc(e.timeIn||"")}"></div>
   <div><label for="f-out">Time out</label><input id="f-out" type="time" value="${esc(e.timeOut||"")}"></div>
@@ -743,6 +920,12 @@ ${missed.length ? `<button class="banner" data-action="go-missed" data-d="${esc(
 
 <label for="f-prb">Problems &amp; how I fixed them</label>
 <textarea id="f-prb" placeholder="Optional — challenges you faced">${esc(e.problems||"")}</textarea>
+`}
+
+<label for="f-img">Attach images (documentation)</label>
+<input id="f-img" type="file" accept="image/*" multiple data-action="add-imgs">
+<p class="mut sm" style="margin-top:4px">Images are compressed to save database space</p>
+${imagesHtml}
 `.trim();
 }
 
@@ -802,17 +985,43 @@ function renderWeek(n) {
     ? ents.map(s => {
         const e = S.entries[s];
         const dt = pd(s);
+        const dept = getDepartmentForDate(s);
+        
+        if (e.isAbsent) {
+          const reasons = {sick:"Sick leave",holiday:"Holiday",personal:"Personal leave",other:"Other"};
+          return `<div class="day-block absent">
+<div class="top-row">
+  <strong>${WD[dt.getDay()]}, ${lbl(s)}</strong>
+  <span class="pill red">Absent</span>
+</div>
+<p class="mut">${reasons[e.absenceReason]||"Absent"}${dept ? ` • ${dept}` : ""}</p>
+</div>`;
+        }
+        
         return `<div class="day-block">
 <div class="top-row">
   <strong>${WD[dt.getDay()]}, ${lbl(s)}</strong>
   <span class="pill ${entryHours(e) > 0 ? "green" : ""}">${numFmt(entryHours(e))} hrs</span>
 </div>
+${dept ? `<p class="mut sm">${dept}</p>` : ""}
 ${e.did     ? `<p><span class="bold">Did:</span> ${esc(e.did)}</p>` : ""}
 ${e.learned ? `<p><span class="bold">Learned:</span> ${esc(e.learned)}</p>` : ""}
 ${e.problems? `<p><span class="bold">Problems:</span> ${esc(e.problems)}</p>` : ""}
+${e.images && e.images.length ? `<div class="img-gallery" style="margin-top:8px">${e.images.map(src=>`<div class="img-thumb"><img src="${src}" alt=""></div>`).join("")}</div>` : ""}
 </div>`;
       }).join("")
     : `<p class="mut">No daily notes for this week yet. Add them in <strong>Today</strong>.</p>`;
+
+  const imagesHtml = (w.images && w.images.length) ? `
+<label>Week images</label>
+<div class="img-gallery">
+  ${w.images.map((src, idx) => `
+    <div class="img-thumb">
+      <img src="${src}" alt="Week ${idx+1}">
+      <button class="del-img" data-action="del-week-img" data-n="${n}" data-idx="${idx}" aria-label="Delete image">×</button>
+    </div>
+  `).join("")}
+</div>` : "";
 
   return `
 <button class="btn ghost" data-action="back" style="margin-bottom:16px">← Back to Weeks</button>
@@ -835,6 +1044,10 @@ ${daysHtml}
 
 <label for="w-ins">Learnings and insights</label>
 <textarea id="w-ins" data-wn="${n}" data-wf="insights" style="min-height:140px">${esc(w.insights||"")}</textarea>
+
+<label for="w-img">Attach weekly images</label>
+<input id="w-img" type="file" accept="image/*" multiple data-action="add-week-imgs" data-n="${n}">
+${imagesHtml}
 
 <label class="top-row" style="font-weight:500;cursor:pointer;margin-top:16px">
   <input type="checkbox" data-action="toggle-final" data-n="${n}" ${w.isFinal?"checked":""}>
@@ -950,12 +1163,29 @@ function renderMe() {
   const field = (k,l,t,ph) =>
     `<label for="c-${k}">${l}</label><input id="c-${k}" data-ck="${k}" type="${t||"text"}" placeholder="${ph||""}" value="${esc(c[k]||"")}">`;
 
+  const deptHistory = c.departmentHistory || [];
+  const deptHistoryHtml = deptHistory.length ? `
+<div class="dept-history">
+  ${deptHistory.map((dh, idx) => `
+    <div class="dept-item">
+      <div class="dept-info">
+        <strong>${esc(dh.department)}</strong>
+        <div class="dept-dates">${dh.startDate ? lbl(dh.startDate) : "Start"} → ${dh.endDate ? lbl(dh.endDate) : "Present"}</div>
+      </div>
+      <button class="btn ghost sm" data-action="del-dept-hist" data-idx="${idx}">Remove</button>
+    </div>
+  `).join("")}
+</div>` : `<p class="mut sm">No department changes recorded yet</p>`;
+
   return `
 <h1>Me</h1>
 <p class="mut sm" style="margin-top:4px">Your details, schedule, and writing voice.</p>
 
+${userCard}
+
 <h3>Schedule</h3>
 ${field("startDate","OJT start date","date","")}
+<p class="banner info" style="font-size:13px;margin-top:6px">💡 You can edit past entries from August 3, 2026 onwards</p>
 
 <label>Work days</label>
 <div class="chips">
@@ -982,7 +1212,13 @@ ${field("name","Full name")}
 ${field("course","Course, year and section","text","BIT Electronics Technology – IV")}
 ${field("company","Company / office")}
 ${field("address","Company address")}
-${field("department","Department assigned")}
+${field("department","Current department")}
+
+<h3>Department history</h3>
+<p class="mut sm">Track department transfers over time</p>
+${deptHistoryHtml}
+<button class="btn ghost full" data-action="add-dept-hist" style="margin-top:8px">+ Add department change</button>
+
 ${field("supervisor","Supervisor")}
 ${field("coordinator","OJT coordinator")}
 
@@ -1069,22 +1305,35 @@ const saveConfig = debounce(async () => {
 // ══════════════════════════════════════════════════════════════════════════════
 function collectEntry(date) {
   const get = id => { const el = document.getElementById(id); return el ? el.value : ""; };
-  const e = {
-    date,
-    timeIn:   get("f-in"),
-    timeOut:  get("f-out"),
-    breakMin: parseInt(get("f-brk"), 10) || 0,
-    did:      get("f-did"),
-    learned:  get("f-lrn"),
-    problems: get("f-prb"),
-  };
-  S.entries[date] = e;
+  const e = S.entries[date] || {};
+  
+  if (e.isAbsent) {
+    S.entries[date] = {
+      date,
+      isAbsent: true,
+      absenceReason: get("f-reason"),
+      images: e.images || [],
+    };
+  } else {
+    S.entries[date] = {
+      date,
+      timeIn:   get("f-in"),
+      timeOut:  get("f-out"),
+      breakMin: parseInt(get("f-brk"), 10) || 0,
+      did:      get("f-did"),
+      learned:  get("f-lrn"),
+      problems: get("f-prb"),
+      isAbsent: false,
+      images: e.images || [],
+    };
+  }
+  
   updateGauge();
   saveEntry(date);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// REPORT GENERATION (calls AI endpoint or degrades gracefully)
+// REPORT GENERATION
 // ══════════════════════════════════════════════════════════════════════════════
 async function generateWeekReport(n) {
   const btn = document.getElementById("gen-btn");
@@ -1093,38 +1342,19 @@ async function generateWeekReport(n) {
 
   const notes = ents.map(s => {
     const e = S.entries[s];
+    if (e.isAbsent) return `${WD[pd(s).getDay()]}: Absent`;
     return `${WD[pd(s).getDay()]}: Did: ${e.did||"-"} | Learned: ${e.learned||"-"} | Problems: ${e.problems||"-"}`;
   }).join("\n");
 
   const cfg = S.cfg;
-  const prompt = `You write the weekly OJT report of a Filipino college student (${cfg.course||"BIT Electronics Technology"}), in first person, past tense.
-Rules: use ONLY facts from the notes. Do not invent tasks, tools, names, or numbers. Do not state calendar dates. Write plain, concrete sentences. No flowery words, no em dashes, no lists, no stock phrases like "valuable experience" or "enhanced my skills".
-Tone: ${cfg.tone==="formal"?"formal but plain":"simple and natural"}. Language: ${cfg.language==="tl"?"English with a little Taglish where natural":"English"}.
-Reply with JSON only: {"summary":"one paragraph 80-140 words on what I did this week","insights":"one paragraph 60-110 words on what I learned and problems solved"}
-Student writing samples (copy this voice): ${cfg.voice||"(none provided, keep it simple)"}
-Company: ${cfg.company||"-"}. Department: ${cfg.department||"-"}.
-Notes:
-${notes}`;
+  const result = {
+    summary: ents.map(s => S.entries[s].did).filter(Boolean).join(" "),
+    insights: ents.map(s => S.entries[s].learned).filter(Boolean).join(" "),
+  };
 
   if (btn) { btn.disabled = true; btn.textContent = "✍️ Writing…"; }
 
   try {
-    // Try the built-in claude SDK first (if running inside Claude claude)
-    let result;
-    if (typeof claude !== "undefined") {
-      const sm = await claude.use("sample").catch(() => null);
-      if (sm) result = await sm.json(prompt, { cache: false });
-    }
-
-    if (!result) {
-      // Degrade: build from raw notes
-      result = {
-        summary: ents.map(s => S.entries[s].did).filter(Boolean).join(" "),
-        insights: ents.map(s => S.entries[s].learned).filter(Boolean).join(" "),
-      };
-      toast("AI writing isn't available — filled in from your notes instead.");
-    }
-
     S.weeks[n] = Object.assign({}, S.weeks[n], {
       weekNum: n,
       summary: String(result.summary || ""),
@@ -1156,47 +1386,13 @@ async function generateSection(sec) {
     .map(e => `${e.date}: ${e.did||""} ${e.learned||""}`.trim())
     .join("\n");
 
-  const cfg = S.cfg;
-  const sectionGuides = {
-    acknowledgment: "Write a formal acknowledgment (5 paragraphs) thanking the company, supervisor, coordinator, family, and colleagues. First person. Sincere but not over-the-top.",
-    introduction: "Write an introduction (5 paragraphs) covering background, purpose of OJT, company overview, what you expected to learn, and how the journal is organized.",
-    conclusion: "Write a conclusion (1 paragraph) summarizing overall experience, key takeaways, and how OJT has prepared you for your career.",
-    learned: "Write a 'Things Learned' section (5 paragraphs) covering technical skills, professional skills, teamwork, and personal growth observed during OJT.",
-    recommendations: "Write internship recommendations (2 paragraphs): one recommending the company to future students, one recommending improvements to the OJT program.",
-  };
+  let text = allEntries.map(e => e.did||"").filter(Boolean).join("\n\n");
 
-  const prompt = `You write OJT journal sections for a Filipino college student (${cfg.course||"BIT Electronics Technology"}).
-Rules: use only facts from the notes. First person, past tense. Plain concrete sentences. No flowery words.
-Tone: ${cfg.tone==="formal"?"formal but plain":"simple and natural"}. Language: ${cfg.language==="tl"?"English with light Taglish":"English"}.
-Reply with JSON: {"text":"the full section text with paragraph breaks using \\n\\n"}
-Student: ${cfg.name||"the student"}. Company: ${cfg.company||"-"}. Department: ${cfg.department||"-"}. Supervisor: ${cfg.supervisor||"-"}.
-Writing voice samples: ${cfg.voice||"(none, keep simple)"}
-Task: ${sectionGuides[sec]}
-Journal notes summary: ${summary}`;
-
-  try {
-    let text = "";
-    if (typeof claude !== "undefined") {
-      const sm = await claude.use("sample").catch(() => null);
-      if (sm) {
-        const r = await sm.json(prompt, { cache: false });
-        text = r.text || "";
-      }
-    }
-
-    if (!text) {
-      text = allEntries.map(e => e.did||"").filter(Boolean).join("\n\n");
-      toast("AI isn't available — filled with your notes instead.");
-    }
-
-    if (out) {
-      out.innerHTML = `<div class="card">
+  if (out) {
+    out.innerHTML = `<div class="card">
 <div class="top-row"><strong style="text-transform:capitalize">${sec}</strong><button class="btn sm ghost" data-action="copy-section" data-sec="${sec}">Copy text</button></div>
 <textarea style="min-height:200px;margin-top:10px" id="sec-${sec}">${esc(text)}</textarea>
 </div>`;
-    }
-  } catch {
-    if (out) out.innerHTML = `<div class="card"><p class="mut">Couldn't generate. Try again.</p></div>`;
   }
 }
 
@@ -1254,7 +1450,7 @@ function setupVoice() {
   };
   recognition.onerror = (ev) => {
     if (ev.error === "not-allowed") toast("Microphone access was blocked.");
-    const btn = $app()?.querySelector("#mic-btn");
+    const btn = $("app")?.querySelector("#mic-btn");
     if (btn) btn.classList.remove("recording");
   };
   recognition.onend = () => {
@@ -1262,8 +1458,6 @@ function setupVoice() {
     if (btn) btn.classList.remove("recording");
   };
 }
-
-function $app() { return $("app"); }
 
 // ══════════════════════════════════════════════════════════════════════════════
 // LOAD ALL DATA
@@ -1285,7 +1479,7 @@ async function loadAll() {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// OFFLINE FALLBACK – load from localStorage cache
+// OFFLINE FALLBACK
 // ══════════════════════════════════════════════════════════════════════════════
 function loadFromCache() {
   try {
@@ -1327,6 +1521,15 @@ async function handleAction(el) {
       if (ta) { navigator.clipboard?.writeText(ta.value).then(() => toast("Copied!")); }
       break;
     }
+    case "toggle-absent": {
+      const e = S.entries[S.date] || { date: S.date };
+      e.isAbsent = target.checked;
+      if (!e.isAbsent) delete e.absenceReason;
+      S.entries[S.date] = e;
+      saveEntry(S.date);
+      render();
+      break;
+    }
     case "toggle-final": {
       const n = +d.n;
       S.weeks[n] = Object.assign({}, S.weeks[n]||{}, { weekNum: n, isFinal: target.checked });
@@ -1359,6 +1562,74 @@ async function handleAction(el) {
       render();
       break;
     }
+    case "add-dept-hist": {
+      const dept = prompt("Department name:");
+      if (!dept) return;
+      const startDate = prompt("Start date (YYYY-MM-DD):");
+      if (!startDate) return;
+      const endDate = prompt("End date (YYYY-MM-DD, leave empty for present):");
+      S.cfg.departmentHistory = S.cfg.departmentHistory || [];
+      S.cfg.departmentHistory.push({ department: dept, startDate, endDate: endDate || null });
+      saveConfig();
+      render();
+      break;
+    }
+    case "del-dept-hist": {
+      S.cfg.departmentHistory = (S.cfg.departmentHistory||[]).filter((_, i) => i !== +d.idx);
+      saveConfig();
+      render();
+      break;
+    }
+    case "add-imgs": {
+      const files = target.files;
+      if (!files || !files.length) return;
+      toast("Compressing images...");
+      const compressed = await Promise.all(Array.from(files).map(f => compressImage(f)));
+      const e = S.entries[S.date] || { date: S.date };
+      e.images = e.images || [];
+      e.images.push(...compressed);
+      S.entries[S.date] = e;
+      saveEntry(S.date);
+      render();
+      toast("Images added!");
+      break;
+    }
+    case "del-img": {
+      const e = S.entries[S.date];
+      if (e && e.images) {
+        e.images.splice(+d.idx, 1);
+        S.entries[S.date] = e;
+        saveEntry(S.date);
+        render();
+      }
+      break;
+    }
+    case "add-week-imgs": {
+      const files = target.files;
+      if (!files || !files.length) return;
+      toast("Compressing images...");
+      const compressed = await Promise.all(Array.from(files).map(f => compressImage(f)));
+      const n = +d.n;
+      const w = S.weeks[n] || { weekNum: n };
+      w.images = w.images || [];
+      w.images.push(...compressed);
+      S.weeks[n] = w;
+      saveWeek(n);
+      render();
+      toast("Images added!");
+      break;
+    }
+    case "del-week-img": {
+      const n = +d.n;
+      const w = S.weeks[n];
+      if (w && w.images) {
+        w.images.splice(+d.idx, 1);
+        S.weeks[n] = w;
+        saveWeek(n);
+        render();
+      }
+      break;
+    }
     case "mic": {
       if (!recognition) { toast("Voice input isn't supported in this browser."); return; }
       const btn = document.getElementById("mic-btn");
@@ -1386,13 +1657,11 @@ async function handleAction(el) {
 document.getElementById("app").addEventListener("input", e => {
   const t = e.target;
 
-  // Today form fields
-  if (t.id && /^f-(in|out|brk|did|lrn|prb)$/.test(t.id)) {
+  if (t.id && /^f-(in|out|brk|did|lrn|prb|reason)$/.test(t.id)) {
     collectEntry(S.date);
     return;
   }
 
-  // Week textarea fields
   if (t.dataset.wn && t.dataset.wf) {
     const n = +t.dataset.wn;
     S.weeks[n] = Object.assign({}, S.weeks[n]||{}, { weekNum: n, [t.dataset.wf]: t.value });
@@ -1400,7 +1669,6 @@ document.getElementById("app").addEventListener("input", e => {
     return;
   }
 
-  // Config fields
   if (t.dataset.ck) {
     const k = t.dataset.ck;
     const numFields = ["hoursPerDay","breakMin","targetHours"];
@@ -1410,7 +1678,6 @@ document.getElementById("app").addEventListener("input", e => {
     return;
   }
 
-  // Import file
   if (t.id === "import-file" && t.files?.[0]) {
     importJSON(t.files[0]);
   }
@@ -1421,6 +1688,9 @@ document.getElementById("app").addEventListener("change", e => {
   if (t.id === "f-date" && t.value) {
     S.date = t.value;
     render();
+  }
+  if (t.dataset.action === "add-imgs" || t.dataset.action === "add-week-imgs") {
+    handleAction(t);
   }
 });
 
@@ -1456,7 +1726,6 @@ window.addEventListener("offline", () => {
 // BOOTSTRAP
 // ══════════════════════════════════════════════════════════════════════════════
 (async () => {
-  // Auth check first
   try {
     const authRes = await fetch("/auth/me", { credentials: "include" });
     if (!authRes.ok) {
@@ -1478,7 +1747,6 @@ window.addEventListener("offline", () => {
     return;
   }
 
-  // If we get here, user is authenticated
   loadPendingQueue();
   setupVoice();
 
@@ -1491,26 +1759,20 @@ window.addEventListener("offline", () => {
     document.getElementById("offline-badge").classList.add("on");
   }
 
-  // If no start date set, land on Me tab
   if (!S.cfg.startDate) S.tab = "me";
 
   S.ready = true;
 
-  // Fade out loader
   const loader = document.getElementById("loader");
   loader.classList.add("hide");
   setTimeout(() => loader.remove(), 350);
 
   render();
 
-  // Flush any queued offline changes
   if (S.online) flushQueue();
 
-  // Periodic cache sync
   setInterval(() => { if (S.online) { flushQueue(); saveToCache(); } }, 60000);
 })();
 </script>
 </body>
 </html>
-
-

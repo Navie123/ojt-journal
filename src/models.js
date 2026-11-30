@@ -25,6 +25,9 @@ const entrySchema = new mongoose.Schema({
   did:      String,
   learned:  String,
   problems: String,
+  isAbsent: { type: Boolean, default: false },
+  absenceReason: String,  // "sick", "holiday", "personal", "other"
+  images:   [String],  // array of compressed base64 data URLs
 }, { timestamps: true });
 entrySchema.index({ uid: 1, date: 1 }, { unique: true });
 
@@ -35,6 +38,7 @@ const weekSchema = new mongoose.Schema({
   summary:  String,
   insights: String,
   isFinal:  { type: Boolean, default: false },
+  images:   [String],  // array of compressed base64 data URLs for weekly attachments
 }, { timestamps: true });
 weekSchema.index({ uid: 1, weekNum: 1 }, { unique: true });
 
@@ -52,6 +56,11 @@ const configSchema = new mongoose.Schema({
   company:     String,
   address:     String,
   department:  String,
+  departmentHistory: [{  // Track department changes over time
+    department: String,
+    startDate: String,
+    endDate: String,
+  }],
   supervisor:  String,
   coordinator: String,
   voice:       String,
